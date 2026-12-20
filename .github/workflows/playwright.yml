@@ -8,12 +8,13 @@ on:
   workflow_dispatch:
 
 jobs:
-  test:
+  # Regression suite (tests/). Must be green: a failure here is a NEW problem.
+  regression:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
           cache: npm
@@ -21,11 +22,40 @@ jobs:
       - run: npx playwright install --with-deps
       - run: npm run typecheck
       - run: npm test
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: ${{ !cancelled() }}
         with:
           name: playwright-report
           path: |
             playwright-report/
             test-results/
+          retention-days: 14
+
+  # Known-defect reproductions (known-defects/). Expected to FAIL until the bugs are fixed,
+  # so their failures do not turn the build red. The job summary shows how many still reproduce
+  # and warns when one starts passing (bug possibly fixed -> re-test and update the registry).
+  known-defects:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps
+      - name: Run known-defect suite (expected to fail)
+        continue-on-error: true
+        run: npx playwright test --config=playwright.known-defects.config.ts --pass-with-no-tests
+      - name: Summarise known defects
+        if: ${{ !cancelled() }}
+        run: node scripts/known-defects-summary.mjs test-results-known-defects/junit.xml >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v6
+        if: ${{ !cancelled() }}
+        with:
+          name: playwright-report-known-defects
+          path: |
+            playwright-report-known-defects/
+            test-results-known-defects/
           retention-days: 14
