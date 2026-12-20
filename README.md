@@ -32,13 +32,13 @@ playwright.config.ts
 
 ## Prerequisites
 
-- [Node.js](https://nodejs.org/) 18 or later (`node --version`)
+- [Node.js](https://nodejs.org/) 22 LTS (`node --version`). This is the version CI runs on, so it is the verified one
 - Git
 
 ## Installation
 
 ```bash
-git clone https://github.com/<your-account>/swag-labs-qa-automation.git
+git clone https://github.com/Delta-Vortex/swag-labs-qa-automation.git
 cd swag-labs-qa-automation
 npm ci
 npx playwright install --with-deps
@@ -53,6 +53,7 @@ On Windows, `npx playwright install` is enough (the `--with-deps` flag only inst
 | `npm test` | Run the full suite in Chromium, Firefox and WebKit |
 | `npm run test:chromium` | Run in Chromium only |
 | `npm run test:headed` | Run in Chromium with a visible browser window |
+| `npm run test:known-defects` | Reproduce the known application bugs (expected to fail, see `docs/BUG-REPORTS.md`) |
 | `npx playwright test -g "TC-005"` | Run a single test case by ID |
 | `npm run report` | Open the HTML report of the last run |
 | `npm run typecheck` | Type-check the TypeScript code |
@@ -77,6 +78,8 @@ The default credentials are the public demo accounts listed on the Swag Labs log
 ## Continuous integration
 
 `.github/workflows/playwright.yml` runs the type check and the full suite on every push and pull request to `main`, and on demand from the Actions tab. The HTML report and failure artefacts are uploaded as a build artifact.
+
+Retries are disabled (`retries: 0`), so a flaky test fails the run instead of passing silently on a second attempt. If a test fails intermittently, report it as a flaky test (with the run link and trace) rather than re-running until it passes.
 
 ## Troubleshooting (Windows)
 

@@ -7,7 +7,11 @@ const PASSWORD = process.env.SWAG_PASSWORD ?? 'secret_sauce';
 export const users = {
   standard: { username: 'standard_user', password: PASSWORD },
   lockedOut: { username: 'locked_out_user', password: PASSWORD },
+  problem: { username: 'problem_user', password: PASSWORD },
 } as const;
+
+/** Accounts covered by the shopping cart suite. Both must meet the same requirements. */
+export const cartUsers = [users.standard, users.problem] as const;
 
 export const invalidPassword = 'wrong_password';
 
