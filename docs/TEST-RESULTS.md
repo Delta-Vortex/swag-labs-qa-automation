@@ -1,6 +1,6 @@
 # Test Execution Results
 
-- [Shopping cart assignment (Run 3 to 6, including QA-002.1)](#shopping-cart-assignment)
+- [Shopping cart assignment (Run 3 to 7, including QA-002.1)](#shopping-cart-assignment)
 - [Login assignment (Run 1 and 2)](#login-assignment)
 
 ## Shopping cart assignment
@@ -72,7 +72,23 @@ The 15 cases were then registered in `test-data/known-defects.ts`. A regression 
 | Unexpected pass | 0 | - |
 | Not run | 0 | - |
 
-Each of the 15 results failed on exactly the assertion registered for it (in the test body for reproductions, in a precondition step for blocked cases). This is the first run whose classification is verified per test rather than inferred from "the test failed". Cross-browser verification runs in the CI `known-defects` job of the QA-002.1 pull request.
+Each of the 15 results failed on exactly the assertion registered for it (in the test body for reproductions, in a precondition step for blocked cases). This is the first run whose classification is verified per test rather than inferred from "the test failed".
+
+### Run 7 - GitHub Actions, QA-002.1, all browsers
+
+- **Date:** 2026-12-21
+- **Run:** [Playwright Tests](https://github.com/Delta-Vortex/swag-labs-qa-automation/actions/runs/50693791113) on PR #2 (`fix/known-defect-reporting`), commit `1e3a282`
+- **regression job:** passed (2 min 19 s); 153 tests = 39 browser tests + 12 classifier unit tests, per browser
+- **known-defects job:** passed (6 min 4 s), status *as registered*; this job can only pass when every case ended exactly as registered
+
+| Browser | Reproduced (direct) | Blocked by defect | Unexpected failure | Unexpected pass | Not run | Total |
+|---|---|---|---|---|---|---|
+| Chromium | 7 | 8 | 0 | 0 | 0 | 15 |
+| Firefox | 7 | 8 | 0 | 0 | 0 | 15 |
+| WebKit | 7 | 8 | 0 | 0 | 0 | 15 |
+| **Total** | **21** | **24** | **0** | **0** | **0** | **45** |
+
+Both defects are therefore verified as direct reproductions, on their registered assertions, in all three browsers.
 
 ### Overall execution totals (PR #1, all three browsers)
 
