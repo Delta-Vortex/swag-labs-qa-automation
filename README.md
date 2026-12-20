@@ -34,7 +34,24 @@ Every scenario runs for both `standard_user` and `problem_user` (22 cases per ac
 
 ### Known defects (kept out of the regression suite)
 
-Confirmed application bugs are listed in `test-data/known-defects.ts`. Their cases are removed from the regression suite (`tests/`) and run in the known-defect suite (`known-defects/`) with **the same assertions**, so they fail until the bug is fixed. A red regression run therefore always means a new problem. When a known-defect test starts passing, re-test the bug and delete its entry so the case returns to the regression suite. A guard test fails if the registry names a case that does not exist.
+Confirmed application bugs are listed in `test-data/known-defects.ts`. Their cases are removed from the regression suite (`tests/`) and run in the known-defect suite (`known-defects/`) with **the same assertions**. A red regression run therefore always means a new problem. A guard test fails if the registry names a case that does not exist.
+
+Each registry entry states how its case must fail:
+
+- `outcome: 'reproduced'`: the bug's own assertion fails in the test body (a direct reproduction).
+- `outcome: 'blocked'`: a `precondition:` step fails because of the bug, so the scenario cannot run. This is **not** counted as another reproduction.
+- `failsWith`: the exact message of the first failing assertion.
+
+The known-defect reporter (`reporters/known-defects-reporter.ts`) classifies every result as **reproduced**, **blocked**, **unexpected failure**, **unexpected pass** or **not run**, writes `test-results-known-defects/known-defects-summary.md` / `.json`, and sets the exit status. The run **passes only if every registered case ran and failed exactly as registered**. It fails on:
+
+| Situation | Example | Reported as |
+|---|---|---|
+| The test fails for another reason | Login broken, site down, browser missing, a different assertion | Unexpected failure |
+| The test passes | The bug was fixed | Unexpected pass: re-test the bug, then delete its entry |
+| A registered case did not run | Renamed scenario, filter, crash | Not run / registered case not planned |
+| No report at all | Suite or reporter did not start | `scripts/known-defects-summary.mjs` fails the CI job |
+
+The classification logic is unit-tested in `tests/known-defect-classifier.spec.ts`.
 
 Current defects: see [`docs/BUG-REPORTS.md`](docs/BUG-REPORTS.md).
 
@@ -46,9 +63,10 @@ Every test runs in its own fresh browser context, so tests are independent and c
 pages/            Page objects (LoginPage, InventoryPage, CartPage, Header)
 tests/            Regression specs (login, cart)
 known-defects/    Known-defect reproduction specs (expected to fail)
-support/          Shared cart scenarios used by both suites
+support/          Shared cart scenarios and the known-defect classifier
+reporters/        Known-defect reporter (classification and exit status)
 test-data/        Demo accounts, products, error messages, known-defect registry
-scripts/          CI helper (known-defect job summary)
+scripts/          CI helper (verifies the known-defect report, writes the job summary)
 docs/             Test results, bug reports and evidence
 playwright.config.ts                 Regression suite config
 playwright.known-defects.config.ts   Known-defect suite config
@@ -78,7 +96,7 @@ On Windows, `npx playwright install` is enough (the `--with-deps` flag only inst
 | `npm test` | Run the regression suite (login + cart) in Chromium, Firefox and WebKit |
 | `npm run test:chromium` | Run in Chromium only |
 | `npm run test:headed` | Run in Chromium with a visible browser window |
-| `npm run test:known-defects` | Reproduce the known application bugs in Chromium (expected to fail, see `docs/BUG-REPORTS.md`) |
+| `npm run test:known-defects` | Run the known-defect suite in Chromium; passes only if every known bug still fails exactly as registered (see `docs/BUG-REPORTS.md`) |
 | `npx playwright test -g "TC-005"` | Run a single test case by ID |
 | `npm run report` | Open the HTML report of the last run |
 | `npm run typecheck` | Type-check the TypeScript code |
@@ -105,7 +123,7 @@ The default credentials are the public demo accounts listed on the Swag Labs log
 `.github/workflows/playwright.yml` runs on every push and pull request to `main`, and on demand from the Actions tab. It has two jobs:
 
 - **regression**: type check and the regression suite in Chromium, Firefox and WebKit. This job decides whether the build is green.
-- **known-defects**: the known-defect suite in all three browsers. Its failures are expected and do not fail the build; the job summary shows how many defects still reproduce and raises a warning if one starts passing.
+- **known-defects**: the known-defect suite in all three browsers. The registered defect failures do not fail the job, but anything not as registered does (see *Known defects* above), as does a missing report or an infrastructure error. The job summary lists direct reproductions and blocked scenarios separately, per browser.
 
 Both jobs upload their HTML report and test artefacts (screenshots, traces, videos) as build artifacts.
 

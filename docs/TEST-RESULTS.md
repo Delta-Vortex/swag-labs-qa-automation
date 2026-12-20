@@ -1,11 +1,13 @@
 # Test Execution Results
 
-- [Shopping cart assignment (Run 3 to 5)](#shopping-cart-assignment)
+- [Shopping cart assignment (Run 3 to 6, including QA-002.1)](#shopping-cart-assignment)
 - [Login assignment (Run 1 and 2)](#login-assignment)
 
 ## Shopping cart assignment
 
 Requirements REQ-001 to REQ-007, accounts `standard_user` and `problem_user`. Scenarios are defined once in `support/cart-scenarios.ts` and run for both accounts (22 cases per account). Confirmed defects run in the separate known-defect suite. See [`BUG-REPORTS.md`](BUG-REPORTS.md).
+
+**How results are counted.** A *failed* case is a direct reproduction: the requirement under test failed on the defect's own assertion. A *blocked* case could not be executed because a precondition failed due to a defect; it is **not** an additional reproduction. Since QA-002.1 the known-defect reporter applies this classification automatically and reports any other failure, or any pass, as unexpected.
 
 ### Scenarios and requirement coverage
 
@@ -30,7 +32,7 @@ Classification of the 15 failures (from failure messages, screenshots and traces
 
 | Classification | Count | Cases |
 |---|---|---|
-| Application defect - failed | 7 | CART-001 x3 (BUG-001), CART-002 (BUG-001), CART-003 Backpack/Bike Light/Onesie (BUG-002) |
+| Application defect - failed (direct reproduction) | 7 | CART-001 x3 (BUG-001), CART-002 (BUG-001), CART-003 Backpack/Bike Light/Onesie (BUG-002) |
 | Blocked by BUG-001 (precondition "add product" fails) | 8 | CART-003 x3, CART-004 x3 (Bolt T-Shirt, Fleece Jacket, Red T-Shirt), CART-006, CART-007 |
 | Test (automation) defect | 0 | - |
 | Environment problem | 0 | - |
@@ -50,7 +52,36 @@ The 15 cases were then registered in `test-data/known-defects.ts`. A regression 
 - **Date:** 2026-12-20
 - **Run:** [Playwright Tests](https://github.com/Delta-Vortex/swag-labs-qa-automation/actions/runs/50687269383) on PR #1, commit `dbdeae8`
 - **regression job:** passed (2 min 32 s)
-- **known-defects job:** 45 known-defect tests, **45 still reproducing (failed as expected), 0 passing**, 0 skipped. That is 15 per browser: BUG-001 and BUG-002 reproduce in Chromium, Firefox and WebKit. The job is green by design and reports the expected failures in its job summary
+- **known-defects job:** 45 known-defect test executions (15 per browser), all failed, none passed.
+- **Correction (QA-002.1):** the job summary of this run counted all 45 failures as "still reproducing". That was misleading: by case, they are **21 direct reproductions** (7 per browser) and **24 blocked scenarios** (8 per browser). That version of the summary also did not check *why* a test failed, so this run alone does not prove each failure was the registered defect. The reporter introduced in QA-002.1 verifies this; see below
+
+### Run 6 - local, Chromium, QA-002.1 known-defect reporting
+
+- **Date:** 2026-12-21
+- **Environment:** Windows 11, Playwright 1.66.1, Chromium, branch `fix/known-defect-reporting`
+- **Commands:** `npm run typecheck`, `npm run test:known-defects`, `npx playwright test --project=chromium`
+- **Type check:** passed
+- **Regression:** 51 passed, 0 failed (39 browser tests + 12 classifier unit tests)
+- **Known-defect suite** (reporter verdict, `test-results-known-defects/known-defects-summary.json`): status *as registered*
+
+| Classification | Count | Cases |
+|---|---|---|
+| Reproduced (direct) | 7 | BUG-001: CART-001 Bolt T-Shirt, Fleece Jacket, Red T-Shirt; CART-002. BUG-002: CART-003 Backpack, Bike Light, Onesie |
+| Blocked by BUG-001 | 8 | CART-003 and CART-004 for Bolt T-Shirt, Fleece Jacket, Red T-Shirt; CART-006; CART-007 |
+| Unexpected failure | 0 | - |
+| Unexpected pass | 0 | - |
+| Not run | 0 | - |
+
+Each of the 15 results failed on exactly the assertion registered for it (in the test body for reproductions, in a precondition step for blocked cases). This is the first run whose classification is verified per test rather than inferred from "the test failed". Cross-browser verification runs in the CI `known-defects` job of the QA-002.1 pull request.
+
+### Overall execution totals (PR #1, all three browsers)
+
+| Result | Count |
+|---|---|
+| Regression tests passed (39 per browser) | 117 |
+| Known-defect: direct reproductions (7 per browser) | 21 |
+| Known-defect: blocked scenarios (8 per browser) | 24 |
+| **Total executions** | **162** |
 
 ### Results by account (Chromium, both runs combined)
 
@@ -69,10 +100,10 @@ Login suite: 9/9 passed (unchanged).
 | Requirement | standard_user | problem_user |
 |---|---|---|
 | REQ-001 add any product | Met | **Not met** - 3 of 6 products cannot be added (BUG-001) |
-| REQ-002 add multiple products | Met | **Not met** - all six cannot be added (BUG-001) |
-| REQ-003 cart counter accurate | Met | **Not met** - badge keeps 1 after listing Remove (BUG-002) |
+| REQ-002 add multiple products | Met | Met for the products that can be added (CART-005 adds three different products). Adding all six fails only because of BUG-001, which is a REQ-001 violation |
+| REQ-003 cart counter accurate | Met | No violation observed - in every failure, including BUG-002, the badge matched the products actually in the cart |
 | REQ-004 names and prices match | Met | Met for the products that can be added |
-| REQ-005 remove from listing and cart | Met | **Partly met** - cart removal works; listing removal broken for 3 products (BUG-002), untestable for the other 3 (BUG-001) |
+| REQ-005 remove from listing and cart | Met | **Not met** - removal from the listing does nothing for 3 products (BUG-002); removal from the cart page works; both untestable for the other 3 products (blocked by BUG-001) |
 | REQ-006 consistent across navigation | Met | Met (CART-005 with Backpack, Bike Light, Onesie) |
 | REQ-007 remove all -> empty cart | Met | **Blocked** - all six cannot be added (BUG-001); not verified |
 
@@ -86,7 +117,8 @@ Login suite: 9/9 passed (unchanged).
 
 ### Summary of findings (cart)
 
-- **2 confirmed defects, both `problem_user` only:** BUG-001 (High) and BUG-002 (Medium). Both reproduced in 2 of 2 local Chromium runs and in CI in Chromium, Firefox and WebKit (45/45 known-defect tests), with screenshots, traces and videos.
+- **2 confirmed defects, both `problem_user` only:** BUG-001 (High, REQ-001) and BUG-002 (Medium, REQ-005). Per browser: 7 direct reproductions (BUG-001: 4, BUG-002: 3) and 8 scenarios blocked by BUG-001.
+- `problem_user` violates REQ-001 and REQ-005; REQ-007 (and removal of the three non-addable products) is blocked. No violation of REQ-002, REQ-003, REQ-004 or REQ-006 was observed.
 - `standard_user` meets all seven requirements in Chromium, Firefox and WebKit.
 - No automation or environment failures. No assertion was weakened: known-defect cases keep the regression assertions and fail until fixed.
 

@@ -4,8 +4,10 @@ Defects found by the shopping cart suite (`tests/cart.spec.ts`). Each one is reg
 
 | Bug ID | Title | Severity | Account | Requirements |
 |---|---|---|---|---|
-| BUG-001 | "Add to cart" does nothing for three products | High | `problem_user` | REQ-001, REQ-002, REQ-003, REQ-004 |
-| BUG-002 | "Remove" on the product listing does nothing for three products | Medium | `problem_user` | REQ-005, REQ-003 |
+| BUG-001 | "Add to cart" does nothing for three products | High | `problem_user` | REQ-001 (blocks verification of REQ-005 and REQ-007) |
+| BUG-002 | "Remove" on the product listing does nothing for three products | Medium | `problem_user` | REQ-005 |
+
+The known-defect reporter only counts a test as reproducing a bug when it fails on the assertion registered for that bug; any other failure or a pass is reported as unexpected (see the README).
 
 `standard_user` showed no defects: all 22 cart cases passed for it in Chromium, Firefox and WebKit.
 
@@ -18,7 +20,7 @@ Defects found by the shopping cart suite (`tests/cart.spec.ts`). Each one is reg
 | Severity | **High**: half of the catalogue cannot be bought by this account; no workaround |
 | Affected account | `problem_user` (not reproduced with `standard_user`) |
 | Environment | https://www.saucedemo.com/ - Chromium (Playwright 1.66.1, Windows 11); Chromium, Firefox, WebKit (GitHub Actions, ubuntu-latest) - 2026-12-20 |
-| Requirements violated | REQ-001, REQ-002 (all six cannot be added), REQ-003/REQ-004 (cart and badge do not reflect the selection) |
+| Requirements violated | REQ-001 (users must be able to add any available product). The cart badge and cart contents stay consistent with each other (nothing was added), so REQ-003/REQ-004 are not violated. REQ-002 is met for the addable products; adding all six fails only because of this defect. Blocks verification of REQ-005 for these products and of REQ-007 |
 | Reproducibility | Always: 2 of 2 local Chromium runs, plus [CI run](https://github.com/Delta-Vortex/swag-labs-qa-automation/actions/runs/50687269383) in Chromium, Firefox and WebKit (2026-12-20) |
 | Status | Open |
 
@@ -50,8 +52,8 @@ The same happens for *Sauce Labs Fleece Jacket* and *Test.allTheThings() T-Shirt
 - Reproducing test: `BUG-001 CART-001 [problem_user] add "Sauce Labs Bolt T-Shirt" to the cart`.
 
 **Affected test cases (problem_user)**
-- Failed: CART-001 (Bolt T-Shirt, Fleece Jacket, Red T-Shirt), CART-002 (add all six).
-- Blocked (precondition "add the product" fails): CART-003 and CART-004 for the same three products, CART-006, CART-007.
+- Direct reproductions (4 per browser): CART-001 (Bolt T-Shirt, Fleece Jacket, Red T-Shirt), CART-002 (add all six; fails on Bolt T-Shirt).
+- Blocked, not additional reproductions (8 per browser): CART-003 and CART-004 for the same three products, CART-006, CART-007. Their precondition "add the product" fails because of this defect, so their own requirement cannot be tested.
 
 ---
 
@@ -62,7 +64,7 @@ The same happens for *Sauce Labs Fleece Jacket* and *Test.allTheThings() T-Shirt
 | Severity | **Medium**: the product stays in the cart and the count stays wrong; workaround: remove it from the cart page |
 | Affected account | `problem_user` (not reproduced with `standard_user`) |
 | Environment | https://www.saucedemo.com/ - Chromium (Playwright 1.66.1, Windows 11); Chromium, Firefox, WebKit (GitHub Actions, ubuntu-latest) - 2026-12-20 |
-| Requirements violated | REQ-005 (remove from the product listing), REQ-003 (badge keeps the old count) |
+| Requirements violated | REQ-005 (remove from the product listing). The badge keeps showing 1, but the product really is still in the cart, so the counter correctly reflects the cart contents: REQ-003 is not violated |
 | Reproducibility | Always: 2 of 2 local Chromium runs, plus [CI run](https://github.com/Delta-Vortex/swag-labs-qa-automation/actions/runs/50687269383) in Chromium, Firefox and WebKit (2026-12-20) |
 | Status | Open |
 
@@ -94,5 +96,5 @@ The same happens for *Sauce Labs Bike Light* and *Sauce Labs Onesie*. Removing t
 - Reproducing tests: `BUG-002 CART-003 [problem_user] remove "Sauce Labs Backpack" | "Sauce Labs Bike Light" | "Sauce Labs Onesie" from the product listing`.
 
 **Affected test cases (problem_user)**
-- Failed: CART-003 for Backpack, Bike Light and Onesie.
+- Direct reproductions (3 per browser): CART-003 for Backpack, Bike Light and Onesie.
 - Not verifiable: listing removal for the other three products, because they cannot be added (BUG-001).
