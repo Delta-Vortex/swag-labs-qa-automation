@@ -29,12 +29,30 @@ Cross-browser coverage is provided by the GitHub Actions workflow, which runs al
 
 ## Run 2 - GitHub Actions (all browsers)
 
-Pending: added after the first CI run.
+- **Date:** 2026-12-20
+- **Environment:** GitHub Actions, `ubuntu-latest`, Node.js 22, Playwright 1.66.1, 2 workers
+- **Run:** [Playwright Tests #1](https://github.com/Delta-Vortex/swag-labs-qa-automation/actions/runs/50682657831) (commit `6590721`)
+- **Result:** **27 passed, 0 failed** (18.0 s)
+
+| ID | Scenario | Chromium | Firefox | WebKit |
+|---|---|---|---|---|
+| TC-001 | Valid credentials | Passed | Passed | Passed |
+| TC-002 | Incorrect password | Passed | Passed | Passed |
+| TC-003 | Empty username | Passed | Passed | Passed |
+| TC-004 | Empty password | Passed | Passed | Passed |
+| TC-005 | Locked-out account | Passed | Passed | Passed |
+| TC-006 | Logout | Passed | Passed | Passed |
+| TC-007 | Product page without login | Passed | Passed | Passed |
+| - | Error message can be dismissed | Passed | Passed | Passed |
+| - | Password field masks input | Passed | Passed | Passed |
+
+The HTML report and failure artefacts are attached to the run as the `playwright-report` artifact.
 
 ## Summary of findings
 
-- All seven acceptance criteria (TC-001 to TC-007) behave as expected in Chromium.
+- All seven acceptance criteria (TC-001 to TC-007) behave as expected in Chromium, Firefox and WebKit (27/27 passed in CI).
 - Error messages match the expected texts exactly, including the message shown when the product page is opened without logging in.
 - After a failed login, a locked-out login and a logout, the product page cannot be reached, so no session is left behind.
 - **Defects found: none.** No bug reports were raised.
-- **Open item:** Firefox and WebKit still need to run. This is pending on the CI run because of the local environment restriction above.
+- **Environment note:** locally on Windows, Firefox and WebKit could not start because Smart App Control blocked them. This is a test-machine restriction, not an application issue. CI covers these browsers.
+- **Follow-up (non-blocking):** GitHub Actions warns that `actions/checkout@v4`, `actions/setup-node@v4` and `actions/upload-artifact@v4` target the deprecated Node.js 20 runtime. Upgrading them to their latest major versions will remove the warning.
