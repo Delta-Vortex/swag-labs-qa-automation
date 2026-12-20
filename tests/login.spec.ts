@@ -55,7 +55,12 @@ test.describe('Login functionality', () => {
 
     await loginPage.expectError(errorMessages.lockedOut);
     await loginPage.expectOnLoginPage();
+
+    // Direct access attempt must be explicitly denied, not just redirected.
     await inventoryPage.goto();
+    await loginPage.expectOnLoginPage();
+    await loginPage.expectError(errorMessages.inventoryRequiresLogin);
+    await expect(inventoryPage.inventoryList).toBeHidden();
     await expect(page).not.toHaveURL(/inventory\.html/);
   });
 
