@@ -17,9 +17,9 @@ Defects found by the shopping cart suite (`tests/cart.spec.ts`). Each one is reg
 |---|---|
 | Severity | **High**: half of the catalogue cannot be bought by this account; no workaround |
 | Affected account | `problem_user` (not reproduced with `standard_user`) |
-| Environment | https://www.saucedemo.com/ - Chromium (Playwright 1.66.1, Windows 11) - 2026-12-20 |
+| Environment | https://www.saucedemo.com/ - Chromium (Playwright 1.66.1, Windows 11); Chromium, Firefox, WebKit (GitHub Actions, ubuntu-latest) - 2026-12-20 |
 | Requirements violated | REQ-001, REQ-002 (all six cannot be added), REQ-003/REQ-004 (cart and badge do not reflect the selection) |
-| Reproducibility | Always: 2 of 2 automated Chromium runs (regression run and known-defect run, 2026-12-20). Not yet run in Firefox/WebKit (see the CI known-defects job) |
+| Reproducibility | Always: 2 of 2 local Chromium runs, plus [CI run](https://github.com/Delta-Vortex/swag-labs-qa-automation/actions/runs/50687269383) in Chromium, Firefox and WebKit (2026-12-20) |
 | Status | Open |
 
 **Preconditions**
@@ -46,7 +46,7 @@ The same happens for *Sauce Labs Fleece Jacket* and *Test.allTheThings() T-Shirt
 **Supporting evidence**
 - Screenshot: [`docs/evidence/BUG-001-bolt-tshirt-not-added.png`](evidence/BUG-001-bolt-tshirt-not-added.png) (cart after the click: empty, no badge).
 - Failure message: `button should change to Remove - expect(locator).toBeVisible() failed ... element(s) not found`; page snapshot shows the cart button as `Cart, empty`.
-- Trace and video: run `npm run test:known-defects`, then `npx playwright show-trace test-results-known-defects/<test folder>/trace.zip`. In CI they are in the `playwright-report-known-defects` artifact.
+- Trace and video: run `npm run test:known-defects`, then `npx playwright show-trace test-results-known-defects/<test folder>/trace.zip`. In CI they are in the `playwright-report-known-defects` artifact of [the CI run](https://github.com/Delta-Vortex/swag-labs-qa-automation/actions/runs/50687269383).
 - Reproducing test: `BUG-001 CART-001 [problem_user] add "Sauce Labs Bolt T-Shirt" to the cart`.
 
 **Affected test cases (problem_user)**
@@ -61,9 +61,9 @@ The same happens for *Sauce Labs Fleece Jacket* and *Test.allTheThings() T-Shirt
 |---|---|
 | Severity | **Medium**: the product stays in the cart and the count stays wrong; workaround: remove it from the cart page |
 | Affected account | `problem_user` (not reproduced with `standard_user`) |
-| Environment | https://www.saucedemo.com/ - Chromium (Playwright 1.66.1, Windows 11) - 2026-12-20 |
+| Environment | https://www.saucedemo.com/ - Chromium (Playwright 1.66.1, Windows 11); Chromium, Firefox, WebKit (GitHub Actions, ubuntu-latest) - 2026-12-20 |
 | Requirements violated | REQ-005 (remove from the product listing), REQ-003 (badge keeps the old count) |
-| Reproducibility | Always: 2 of 2 automated Chromium runs (2026-12-20). Not yet run in Firefox/WebKit |
+| Reproducibility | Always: 2 of 2 local Chromium runs, plus [CI run](https://github.com/Delta-Vortex/swag-labs-qa-automation/actions/runs/50687269383) in Chromium, Firefox and WebKit (2026-12-20) |
 | Status | Open |
 
 **Preconditions**

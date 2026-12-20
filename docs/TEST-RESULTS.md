@@ -1,6 +1,6 @@
 # Test Execution Results
 
-- [Shopping cart assignment (Run 3 and 4)](#shopping-cart-assignment)
+- [Shopping cart assignment (Run 3 to 5)](#shopping-cart-assignment)
 - [Login assignment (Run 1 and 2)](#login-assignment)
 
 ## Shopping cart assignment
@@ -45,6 +45,13 @@ The 15 cases were then registered in `test-data/known-defects.ts`. A regression 
 - **Expected size:** 117 tests (39 per browser: 9 login, 29 cart, 1 registry guard)
 - **Result:** checks green (passed) in Chromium, Firefox and WebKit. Exact counts: see the run's HTML report artifact
 
+### Run 5 - GitHub Actions, regression + known defects, all browsers
+
+- **Date:** 2026-12-20
+- **Run:** [Playwright Tests](https://github.com/Delta-Vortex/swag-labs-qa-automation/actions/runs/50687269383) on PR #1, commit `dbdeae8`
+- **regression job:** passed (2 min 32 s)
+- **known-defects job:** 45 known-defect tests, **45 still reproducing (failed as expected), 0 passing**, 0 skipped. That is 15 per browser: BUG-001 and BUG-002 reproduce in Chromium, Firefox and WebKit. The job is green by design and reports the expected failures in its job summary
+
 ### Results by account (Chromium, both runs combined)
 
 | Account | Cases | Passed | Failed | Blocked | Defects |
@@ -72,7 +79,6 @@ Login suite: 9/9 passed (unchanged).
 ### Remaining risks and coverage limitations
 
 - **Blocked coverage for `problem_user`:** listing and cart removal of Bolt T-Shirt, Fleece Jacket and Red T-Shirt, and REQ-007, cannot be verified until BUG-001 is fixed. The known-defect tests will show this automatically.
-- **Known defects only reproduced in Chromium so far.** The new CI job `known-defects` runs them in all three browsers.
 - **REQ-006** is checked with three products and via the cart icon, Continue Shopping, browser Back and reload. Product detail pages, multiple tabs and logout/login persistence are not covered.
 - Adding/removing from the **product detail page** and checkout are out of scope for this assignment.
 - REQ-004 compares the cart with the name and price **shown on the listing** at selection time. It would not catch a listing that already shows a wrong price.
@@ -80,7 +86,7 @@ Login suite: 9/9 passed (unchanged).
 
 ### Summary of findings (cart)
 
-- **2 confirmed defects, both `problem_user` only:** BUG-001 (High) and BUG-002 (Medium). Both reproduced in 2 of 2 Chromium runs with screenshots, traces and videos.
+- **2 confirmed defects, both `problem_user` only:** BUG-001 (High) and BUG-002 (Medium). Both reproduced in 2 of 2 local Chromium runs and in CI in Chromium, Firefox and WebKit (45/45 known-defect tests), with screenshots, traces and videos.
 - `standard_user` meets all seven requirements in Chromium, Firefox and WebKit.
 - No automation or environment failures. No assertion was weakened: known-defect cases keep the regression assertions and fail until fixed.
 
