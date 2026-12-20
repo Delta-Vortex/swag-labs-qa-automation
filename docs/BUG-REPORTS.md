@@ -21,7 +21,7 @@ The known-defect reporter only counts a test as reproducing a bug when it fails 
 | Affected account | `problem_user` (not reproduced with `standard_user`) |
 | Environment | https://www.saucedemo.com/ - Chromium (Playwright 1.66.1, Windows 11); Chromium, Firefox, WebKit (GitHub Actions, ubuntu-latest) - 2026-12-20 |
 | Requirements violated | REQ-001 (users must be able to add any available product). The cart badge and cart contents stay consistent with each other (nothing was added), so REQ-003/REQ-004 are not violated. REQ-002 is met for the addable products; adding all six fails only because of this defect. Blocks verification of REQ-005 for these products and of REQ-007 |
-| Reproducibility | Always: 2 of 2 local Chromium runs, plus [CI run](https://github.com/Delta-Vortex/swag-labs-qa-automation/actions/runs/50687269383) in Chromium, Firefox and WebKit (2026-12-20) |
+| Reproducibility | Always: every automated run so far (local Chromium 2026-12-20 and 2026-12-21; CI in Chromium, Firefox and WebKit). Verified per test, on the registered assertion, in [CI run 50693791113](https://github.com/Delta-Vortex/swag-labs-qa-automation/actions/runs/50693791113) (2026-12-21) |
 | Status | Open |
 
 **Preconditions**
@@ -48,7 +48,7 @@ The same happens for *Sauce Labs Fleece Jacket* and *Test.allTheThings() T-Shirt
 **Supporting evidence**
 - Screenshot: [`docs/evidence/BUG-001-bolt-tshirt-not-added.png`](evidence/BUG-001-bolt-tshirt-not-added.png) (cart after the click: empty, no badge).
 - Failure message: `button should change to Remove - expect(locator).toBeVisible() failed ... element(s) not found`; page snapshot shows the cart button as `Cart, empty`.
-- Trace and video: run `npm run test:known-defects`, then `npx playwright show-trace test-results-known-defects/<test folder>/trace.zip`. In CI they are in the `playwright-report-known-defects` artifact of [the CI run](https://github.com/Delta-Vortex/swag-labs-qa-automation/actions/runs/50687269383).
+- Trace and video: run `npm run test:known-defects`, then `npx playwright show-trace test-results-known-defects/<test folder>/trace.zip`. In CI they are in the `playwright-report-known-defects` artifact of [the CI run](https://github.com/Delta-Vortex/swag-labs-qa-automation/actions/runs/50693791113).
 - Reproducing test: `BUG-001 CART-001 [problem_user] add "Sauce Labs Bolt T-Shirt" to the cart`.
 
 **Affected test cases (problem_user)**
@@ -65,7 +65,7 @@ The same happens for *Sauce Labs Fleece Jacket* and *Test.allTheThings() T-Shirt
 | Affected account | `problem_user` (not reproduced with `standard_user`) |
 | Environment | https://www.saucedemo.com/ - Chromium (Playwright 1.66.1, Windows 11); Chromium, Firefox, WebKit (GitHub Actions, ubuntu-latest) - 2026-12-20 |
 | Requirements violated | REQ-005 (remove from the product listing). The badge keeps showing 1, but the product really is still in the cart, so the counter correctly reflects the cart contents: REQ-003 is not violated |
-| Reproducibility | Always: 2 of 2 local Chromium runs, plus [CI run](https://github.com/Delta-Vortex/swag-labs-qa-automation/actions/runs/50687269383) in Chromium, Firefox and WebKit (2026-12-20) |
+| Reproducibility | Always: every automated run so far (local Chromium 2026-12-20 and 2026-12-21; CI in Chromium, Firefox and WebKit). Verified per test, on the registered assertion, in [CI run 50693791113](https://github.com/Delta-Vortex/swag-labs-qa-automation/actions/runs/50693791113) (2026-12-21) |
 | Status | Open |
 
 **Preconditions**
