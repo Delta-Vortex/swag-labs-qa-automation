@@ -1,4 +1,6 @@
 import { checkoutMessages } from '../support/checkout-messages';
+import { inventoryMessages } from '../support/inventory-messages';
+import { productNames } from './products';
 
 /**
  * Confirmed application defects, keyed by test case (see caseKey() in support/cart-scenarios.ts).
@@ -52,6 +54,18 @@ export const bugs = {
   'BUG-005': {
     bugId: 'BUG-005',
     summary: 'problem_user: Last Name cannot be entered at checkout; typing overwrites First Name',
+  },
+  'BUG-006': {
+    bugId: 'BUG-006',
+    summary: 'problem_user: sorting does nothing; the list and the sort control stay on "Name (A to Z)"',
+  },
+  'BUG-007': {
+    bugId: 'BUG-007',
+    summary: 'problem_user: every product link opens the wrong product ("ITEM NOT FOUND" for Fleece Jacket)',
+  },
+  'BUG-008': {
+    bugId: 'BUG-008',
+    summary: 'problem_user: all six products on the listing show the same unrelated image',
   },
 } as const satisfies Record<string, KnownDefect>;
 
@@ -130,5 +144,40 @@ export const knownCheckoutDefects: Readonly<Record<string, KnownDefectCase>> = {
   [key('CO-006', 'all six products')]: blocked(bugs['BUG-001'], `"${firstNotAddable}" should show Remove after adding`),
 };
 
+/** Confirmed inventory defects (support/inventory-scenarios.ts). */
+const blockedBySorting = (option: 'az' | 'za' | 'lohi' | 'hilo') => blocked(bugs['BUG-006'], inventoryMessages.sortedPrecondition(option));
+
+export const knownInventoryDefects: Readonly<Record<string, KnownDefectCase>> = {
+  // BUG-006, direct: the displayed order is the behaviour under test.
+  [key('INV-003')]: reproduced(bugs['BUG-006'], inventoryMessages.sorted('za')),
+  [key('INV-004')]: reproduced(bugs['BUG-006'], inventoryMessages.sorted('lohi')),
+  [key('INV-005')]: reproduced(bugs['BUG-006'], inventoryMessages.sorted('hilo')),
+  [key('INV-010')]: reproduced(bugs['BUG-006'], inventoryMessages.sorted('za')),
+
+  // BUG-006, blocked: the case needs a working sort control first. The A-Z cases start from Z-A.
+  [key('INV-002')]: blockedBySorting('za'),
+  [key('INV-006', 'az')]: blockedBySorting('za'),
+  [key('INV-006', 'za')]: blockedBySorting('za'),
+  [key('INV-006', 'lohi')]: blockedBySorting('lohi'),
+  [key('INV-006', 'hilo')]: blockedBySorting('hilo'),
+  [key('INV-007', 'after sorting')]: blockedBySorting('hilo'),
+  [key('INV-009', 'three products')]: blockedBySorting('za'),
+  [key('INV-009', 'empty cart')]: blockedBySorting('za'),
+
+  // BUG-007, direct.
+  ...Object.fromEntries(
+    productNames.flatMap((p) =>
+      ['name', 'image'].map((via) => [key('INV-007', `${via} | ${p}`), reproduced(bugs['BUG-007'], inventoryMessages.detailsName)]),
+    ),
+  ),
+
+  // BUG-008, direct.
+  [key('INV-IMG')]: reproduced(bugs['BUG-008'], inventoryMessages.ownImage),
+};
+
 /** Every registered case. The known-defect reporter requires all of them to run. */
-export const knownDefects: Readonly<Record<string, KnownDefectCase>> = { ...knownCartDefects, ...knownCheckoutDefects };
+export const knownDefects: Readonly<Record<string, KnownDefectCase>> = {
+  ...knownCartDefects,
+  ...knownCheckoutDefects,
+  ...knownInventoryDefects,
+};
