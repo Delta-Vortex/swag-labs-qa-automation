@@ -111,9 +111,9 @@ The same happens for *Sauce Labs Bike Light* and *Sauce Labs Onesie*. Removing t
 |---|---|
 | Severity | **Medium**: checkout continues without usable customer or delivery information |
 | Affected account | `standard_user`. Not verifiable for `problem_user` (blocked by BUG-005) |
-| Environment | https://www.saucedemo.com/ - Chromium (Playwright 1.66.1, Windows 11) - 2026-12-21 |
+| Environment | https://www.saucedemo.com/ - Chromium (Playwright 1.66.1, Windows 11); Chromium, Firefox, WebKit (GitHub Actions, ubuntu-latest) - 2026-12-21 |
 | Requirement violated | CHK-002 (whitespace-only values are invalid) |
-| Reproducibility | Always: 2 of 2 local runs, for each of the three fields |
+| Reproducibility | Always: 2 of 2 local runs, for each of the three fields; also in Chromium, Firefox and WebKit in [CI run 50788338356](https://github.com/Delta-Vortex/swag-labs-qa-automation/actions/runs/50788338356) |
 | Status | Open |
 
 **Preconditions**
@@ -147,9 +147,9 @@ The same happens with three spaces in **Last Name** or **Zip/Postal Code**. Comp
 |---|---|
 | Severity | **High**: the application confirms and "dispatches" orders that contain no products |
 | Affected account | `standard_user`. Not verifiable for `problem_user` (blocked by BUG-005) |
-| Environment | https://www.saucedemo.com/ - Chromium (Playwright 1.66.1, Windows 11) - 2026-12-21 |
+| Environment | https://www.saucedemo.com/ - Chromium (Playwright 1.66.1, Windows 11); Chromium, Firefox, WebKit (GitHub Actions, ubuntu-latest) - 2026-12-21 |
 | Requirement violated | CHK-010 |
-| Reproducibility | Always: 2 of 2 local runs |
+| Reproducibility | Always: 2 of 2 local runs; also in Chromium, Firefox and WebKit in [CI run 50788338356](https://github.com/Delta-Vortex/swag-labs-qa-automation/actions/runs/50788338356) |
 | Status | Open |
 
 **Preconditions**
@@ -182,9 +182,9 @@ The same happens with three spaces in **Last Name** or **Zip/Postal Code**. Comp
 |---|---|
 | Severity | **Critical** for this account: the customer cannot get past the information page, so no order can be placed |
 | Affected account | `problem_user` (not reproduced with `standard_user`) |
-| Environment | https://www.saucedemo.com/ - Chromium (Playwright 1.66.1, Windows 11) - 2026-12-21 |
+| Environment | https://www.saucedemo.com/ - Chromium (Playwright 1.66.1, Windows 11); Chromium, Firefox, WebKit (GitHub Actions, ubuntu-latest) - 2026-12-21 |
 | Requirement violated | CHK-003. Blocks verification of CHK-004 to CHK-007, CHK-009 and CHK-010, and parts of CHK-002 and CHK-008 |
-| Reproducibility | Always: 2 of 2 local runs, with the value set at once (run 8) and typed key by key (run 9) |
+| Reproducibility | Always: 2 of 2 local runs, with the value set at once (run 8) and typed key by key (run 9); also in Chromium, Firefox and WebKit in [CI run 50788338356](https://github.com/Delta-Vortex/swag-labs-qa-automation/actions/runs/50788338356) |
 | Status | Open |
 
 **Preconditions**
