@@ -5,6 +5,7 @@ import { CheckoutCompletePage } from '../pages/CheckoutCompletePage';
 import { sortedLines, type CartLine } from '../pages/CartPage';
 import { addProducts, caseKey, startSession, type Account, type Pages } from './cart-scenarios';
 import { checkoutMessages as messages } from './checkout-messages';
+import { attemptCheckoutStep } from './checkout-step';
 import { expectedAmounts } from './money';
 import { validCustomer } from '../test-data/customers';
 import { multiProductOrder, productNames, type ProductSnapshot } from '../test-data/products';
@@ -29,15 +30,6 @@ export interface CheckoutCase {
   title: string;
   run: (pages: CheckoutPages) => Promise<void>;
 }
-
-/** How long a "this must not happen" check gives the application to react. */
-const REACTION_MS = 5_000;
-
-const appears = (locator: ReturnType<Page['locator']>): Promise<boolean> =>
-  locator.first().waitFor({ state: 'visible', timeout: REACTION_MS }).then(
-    () => true,
-    () => false,
-  );
 
 interface OpenedCheckout {
   selected: ProductSnapshot[];
@@ -110,7 +102,7 @@ export function checkoutCases(username: string): CheckoutCase[] {
     await p.information.continue();
 
     // Wait for whichever comes first, so a slow page change is not mistaken for "did not proceed".
-    await appears(p.information.errorMessage.or(p.overview.finishButton));
+    await expect(p.information.errorMessage.or(p.overview.finishButton).first(), messages.validationOutcome).toBeVisible();
     await expect(p.page, messages.mustNotProceed).not.toHaveURL(/\/checkout-step-two\.html/);
     await p.information.expectLoaded();
     await expect(p.information.errorMessage, 'a validation error should be shown').toBeVisible();
@@ -223,24 +215,34 @@ export function checkoutCases(username: string): CheckoutCase[] {
 
   // CO-009 | CHK-010
   // The requirement does not say WHERE the application must stop the customer, so the test takes the
-  // normal route as far as the application allows and fails only if the order is confirmed.
+  // normal route until the application refuses or confirms the order. Every step must end in a
+  // positively observed outcome (see attemptCheckoutStep); a page that never appears is a failure.
   add('CO-009', 'an order cannot be completed with an empty cart', async (p) => {
     await test.step('precondition: cart is empty', async () => {
       await p.inventory.header.openCart();
       await p.cart.expectContents([]);
     });
+    const error = p.information.errorMessage;
+    // After a refusal the shop must still work and the cart must still be empty.
+    const expectShopStillWorks = async () => {
+      await p.cart.header.openCart();
+      await p.cart.expectContents([]);
+      await p.cart.header.expectCartCount(0);
+    };
 
-    if (await p.cart.checkoutButton.isDisabled()) return;
-    await p.cart.checkout();
-    if (!(await appears(p.information.continueButton))) return;
+    const start = await attemptCheckoutStep({ control: p.cart.checkoutButton, next: p.information.continueButton, error });
+    if (start === 'refused') return expectShopStillWorks();
+    await p.information.expectLoaded();
 
-    // A form that rejects valid input would hide the answer, so that is a block and not a pass.
+    // A form that loses valid input would hide the answer, so that is a block and not a pass.
     await test.step('precondition: valid customer information entered', () => enterInformation(p, validCustomer));
-    await p.information.continue();
-    if (!(await appears(p.overview.finishButton)) || (await p.overview.finishButton.isDisabled())) return;
+    const information = await attemptCheckoutStep({ control: p.information.continueButton, next: p.overview.finishButton, error });
+    if (information === 'refused') return expectShopStillWorks();
+    await p.overview.expectLoaded();
 
-    await p.overview.finish();
-    expect(await appears(p.complete.confirmation), messages.emptyCartOrder).toBe(false);
+    const finish = await attemptCheckoutStep({ control: p.overview.finishButton, next: p.complete.confirmation, error });
+    expect(finish, messages.emptyCartOrder).toBe('refused');
+    await expectShopStillWorks();
   });
 
   return cases;

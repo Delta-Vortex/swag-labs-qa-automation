@@ -1,6 +1,6 @@
 # Test Execution Results
 
-- [Checkout assignment (Run 8 to 10, QA-003)](#checkout-assignment-qa-003)
+- [Checkout assignment (Run 8 to 11, QA-003)](#checkout-assignment-qa-003)
 - [Shopping cart assignment (Run 3 to 7, including QA-002.1)](#shopping-cart-assignment)
 - [Login assignment (Run 1 and 2)](#login-assignment)
 
@@ -10,8 +10,14 @@ Requirements CHK-001 to CHK-010, accounts `standard_user` and `problem_user`, 25
 
 ### Release recommendation
 
-**Do not release** until BUG-004 and BUG-005 are fixed and re-tested. BUG-003 also violates an acceptance criterion (CHK-002) and should be fixed in the same release, unless the product owner accepts the risk. The existing cart defect BUG-001 remains open and also prevents purchases for `problem_user`.
+**Do not release.** This applies to checkout and to the application as a whole.
 
+| Scope | Release-blocking defects | Other open defects |
+|---|---|---|
+| Checkout | BUG-004 (High), BUG-005 (Critical) | BUG-003 (Medium): violates CHK-002; fix in the same release unless the product owner accepts the risk |
+| Entire application | BUG-001 (High), BUG-004, BUG-005 | BUG-002 (Medium): workaround exists (remove from the cart page); BUG-003 |
+
+- BUG-001 is a cart defect, but it blocks an application release: `problem_user` cannot buy three of the six products. Fixing the checkout defects alone does not solve this.
 - For `standard_user`, purchases work and every amount checked was correct, but an order without products is confirmed (BUG-004) and checkout continues without usable customer information (BUG-003).
 - `problem_user` cannot complete any purchase (BUG-005).
 
@@ -79,7 +85,18 @@ BUG-005 also reproduces with key-by-key typing.
 
 All five defects, including BUG-003 to BUG-005, are verified on their registered assertions in all three browsers. The results per account and requirement below are therefore the same in Chromium, Firefox and WebKit.
 
-### Checkout results by account (per browser, runs 9 and 10)
+### Run 11 - local, Chromium, after review of CO-009
+
+- **Date:** 2026-12-21
+- **Reason:** review comment on CO-009. The test returned successfully when an expected element did not appear within five seconds, so a crash, failed navigation or slow page could have passed as "checkout refused"
+- **Change:** every step must now end in a positively observed outcome (`support/checkout-step.ts`). Only a disabled button or an error about the cart counts as a refusal, and the shop must still work with an empty cart afterwards. A missing page or an unrelated error fails the test. The decision has its own tests (`tests/checkout-step.spec.ts`, 8 cases)
+- **Effect on earlier results:** none. In runs 8 to 10 CO-009 failed for `standard_user` because the order confirmation was displayed, and was blocked for `problem_user`; it never passed
+- **Commands:** `npx playwright test --project=chromium`, `npm run test:known-defects`
+- **Regression:** **89 passed, 0 failed** (81 + 8 new)
+- **Known-defect suite:** 40 executed, status *as registered* (12 reproduced, 28 blocked, 0 unexpected). BUG-004 still reproduces with the stricter test
+- **CI:** all three browsers run on PR #3; see the checks on the pull request
+
+### Checkout results by account (per browser, runs 9 to 11)
 
 | Account | Cases | Passed | Failed | Blocked | Defects |
 |---|---|---|---|---|---|
@@ -108,7 +125,7 @@ All five defects, including BUG-003 to BUG-005, are verified on their registered
 - **Quantities:** the tests found no quantity control in the cart, so only quantity 1 is verified.
 - **Prices:** expected amounts start from the listing price. A price that is already wrong on the listing would not be detected.
 - **CHK-002:** the ticket specifies no error texts, so the tests require a visible error and no progress, not a specific text. Whitespace is tested with spaces, not tabs or other whitespace characters.
-- **CHK-010:** the test follows the normal route and fails only if an order is confirmed.
+- **CHK-010:** the ticket does not say how the application should refuse an empty cart. The test accepts a disabled button or an error that mentions the cart, basket, items or products. If the fix refuses in another way, the test fails and must be adapted to the agreed behaviour.
 - Not covered: payment and shipping information, the "Generate PDF order" button, postal code formats, browser Back/reload during checkout.
 
 ## Shopping cart assignment
