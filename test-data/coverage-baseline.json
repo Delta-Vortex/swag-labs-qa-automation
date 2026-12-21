@@ -1,0 +1,4 @@
+{
+  "browsers": ["chromium", "firefox", "webkit"],
+  "minimumPerBrowser": 193
+}
