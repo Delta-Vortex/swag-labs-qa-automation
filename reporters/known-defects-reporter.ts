@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import type { FullConfig, FullResult, Reporter, Suite, TestCase, TestError, TestResult, TestStep } from '@playwright/test/reporter';
 import { classify, CASE_ANNOTATION, type CaseAnnotation, type Classification, type Verdict } from '../support/known-defect-classifier';
-import { knownCartDefects, type ExpectedOutcome } from '../test-data/known-defects';
+import { knownDefects, type ExpectedOutcome } from '../test-data/known-defects';
 
 /**
  * Reporter for the known-defect suite (playwright.known-defects.config.ts).
@@ -74,7 +74,7 @@ export default class KnownDefectsReporter implements Reporter {
 
     const rows: Row[] = [];
     const problems: string[] = [...this.globalErrors.map((e) => `Global error: ${e.split('\n')[0]}`)];
-    const registryKeys = Object.keys(knownCartDefects);
+    const registryKeys = Object.keys(knownDefects);
 
     for (const projectSuite of this.suite?.suites ?? []) {
       const project = projectSuite.project()?.name ?? projectSuite.title;
