@@ -1,8 +1,105 @@
 # Test Execution Results
 
+- [Inventory assignment (Run 12 and later, QA-004)](#inventory-assignment-qa-004)
 - [Checkout assignment (Run 8 to 11, QA-003)](#checkout-assignment-qa-003)
 - [Shopping cart assignment (Run 3 to 7, including QA-002.1)](#shopping-cart-assignment)
 - [Login assignment (Run 1 and 2)](#login-assignment)
+
+## Inventory assignment (QA-004)
+
+Requirements INV-001 to INV-010, accounts `standard_user` and `problem_user`, 28 cases per account, defined once in `support/inventory-scenarios.ts`. Results are counted as in the earlier assignments: *failed* is a direct reproduction, *blocked* could not be executed because of a defect. Defects: [`BUG-REPORTS.md`](BUG-REPORTS.md).
+
+### Release recommendation
+
+**Do not release.** This applies to the inventory and to the application as a whole.
+
+| Scope | Release-blocking defects | Other open defects |
+|---|---|---|
+| Inventory | BUG-006 (High), BUG-007 (High) | BUG-008 (Medium): no acceptance criterion covers images; the product owner should decide |
+| Entire application | BUG-001 (High), BUG-004 (High), BUG-005 (Critical), BUG-006, BUG-007 | BUG-002 (Medium), BUG-003 (Medium), BUG-008 |
+
+- `standard_user` meets all ten inventory criteria.
+- `problem_user` cannot sort (BUG-006) and always gets the wrong product details (BUG-007). This matches the reported complaints about inconsistent product information and unexpected behaviour when sorting and navigating.
+- BUG-006 to BUG-008 are new inventory defects. The cart and checkout defects BUG-001 to BUG-005 are unchanged and caused no inventory failure.
+
+### Scenarios and requirement coverage
+
+| ID | Scenario | Cases | Requirement |
+|---|---|---|---|
+| INV-001 | Six products, each exactly once, with a description and a valid price | 1 | INV-001 |
+| INV-002 | Sort A-Z, starting from Z-A | 1 | INV-002 |
+| INV-003 to INV-005 | Sort Z-A, price low-high, price high-low | 3 | INV-003, INV-004, INV-005 |
+| INV-006 | Product information before and after sorting, for each option | 4 | INV-006 |
+| INV-007 | Details match the listing: six products by name, six by image, first product after sorting | 13 | INV-007 |
+| INV-008 | Return with "Back to products" and with browser Back; the inventory is complete and unchanged | 2 | INV-008 |
+| INV-009 | Sort with all four options with three products in the cart and with an empty cart | 2 | INV-009 |
+| INV-010 | All 12 switches between two different options | 1 | INV-010 |
+| INV-IMG | Every product shows its own image | 1 | None (reported complaint) |
+
+Expected orders are calculated in `support/sorting.ts`, never taken from the application. Prices are compared in whole cents. Two products cost $15.99; either order is accepted because no secondary order is specified.
+
+### Run 12 - local, Chromium (first inventory run, no inventory defects registered)
+
+- **Date:** 2026-12-21
+- **Environment:** Windows 11, Playwright 1.66.1, Chromium, branch `test/inventory-automation`
+- **Command:** `npx playwright test --project=chromium`
+- **Result:** 151 executed - **126 passed, 25 failed** (1.3 min). All failures are `problem_user` inventory cases; login, cart and checkout passed.
+
+| Classification | Count | Cases |
+|---|---|---|
+| Application defect - failed (direct reproduction) | 17 | BUG-006: INV-003, INV-004, INV-005, INV-010. BUG-007: INV-007 x12. BUG-008: INV-IMG |
+| Blocked by BUG-006 | 8 | INV-002, INV-006 x4, INV-007 after sorting, INV-009 x2 |
+| Test (automation) defect | 0 | - |
+| Environment problem | 0 | - |
+
+For BUG-006 the trace was checked to rule out an automation problem: the option was selected, but the application kept A-Z. The 25 cases were then registered in `test-data/known-defects.ts` with their exact failing assertion.
+
+### Run 13 - local, Chromium, inventory defects registered
+
+- **Date:** 2026-12-21
+- **Commands:** `npm run typecheck`, `npx playwright test --project=chromium`, `npm run test:known-defects`
+- **Regression:** **126 passed, 0 failed** (38.9 s): 9 login, 32 inventory, 30 cart, 26 checkout, 29 other (8 checkout-step tests and 21 unit tests)
+- **Known-defect suite:** 65 executed, status *as registered*
+
+| Classification | Cart | Checkout | Inventory | Total |
+|---|---|---|---|---|
+| Reproduced (direct) | 7 | 5 | 17 | 29 |
+| Blocked by defect | 8 | 20 | 8 | 36 |
+| Unexpected failure / unexpected pass / not run | 0 | 0 | 0 | 0 |
+
+After this run the waiting time for the description and price in INV-007 was reduced from 5 s to 1 s, because the 12 BUG-007 cases would otherwise bring the CI job close to its 20 minute limit. The assertions are unchanged.
+
+### Inventory results by account (Chromium, run 13)
+
+| Account | Cases | Passed | Failed | Blocked | Defects |
+|---|---|---|---|---|---|
+| `standard_user` | 28 | 28 | 0 | 0 | none |
+| `problem_user` | 28 | 3 | 17 | 8 | BUG-006, BUG-007, BUG-008 |
+| **Total inventory** | **56** | **31** | **17** | **8** | 3 |
+
+### Requirement status (inventory)
+
+| Requirement | standard_user | problem_user |
+|---|---|---|
+| INV-001 six products, once each | Met | Met |
+| INV-002 sort A-Z | Met | Blocked (BUG-006) - the list opens in A-Z order, but sorting to A-Z cannot be verified |
+| INV-003 sort Z-A | Met | **Not met** (BUG-006) |
+| INV-004 sort price low-high | Met | **Not met** (BUG-006) |
+| INV-005 sort price high-low | Met | **Not met** (BUG-006) |
+| INV-006 sorting keeps products unchanged | Met | Blocked (BUG-006) |
+| INV-007 details match the listing | Met | **Not met** (BUG-007) - all six products |
+| INV-008 return to the inventory | Met | Met |
+| INV-009 sorting keeps the cart | Met | Blocked (BUG-006) |
+| INV-010 switching between options | Met | **Not met** (BUG-006) |
+
+### Coverage limitations and blocked scenarios (inventory)
+
+- **`problem_user`:** INV-002, INV-006 and INV-009 cannot be verified until BUG-006 is fixed. Until then nothing is known about sorting side effects for this account.
+- **Reference data:** no approved catalogue was provided. Product names are checked against a fixed list, but descriptions and prices only against the listing itself. A price or description that is wrong on the listing and on the details page would not be detected.
+- **Sorting after returning:** the ticket does not say whether the selected sorting must survive opening a product and returning, so this is not tested.
+- **Order of equal prices** is not checked, because no secondary order is specified.
+- **Images:** the listing is checked for six different images that load. Whether an image shows the right product, and the image on the details page, are not checked.
+- Not covered: adding or removing products on the details page, sorting after a reload, mobile screen sizes and other accounts.
 
 ## Checkout assignment (QA-003)
 
