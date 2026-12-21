@@ -1,6 +1,6 @@
 # Swag Labs QA Automation
 
-Automated regression tests for the login and shopping cart functionality of [Swag Labs](https://www.saucedemo.com/), built with [Playwright](https://playwright.dev/) and TypeScript.
+Automated regression tests for the login, shopping cart and checkout functionality of [Swag Labs](https://www.saucedemo.com/), built with [Playwright](https://playwright.dev/) and TypeScript.
 
 This repository is intended to grow with future assignments for the same application.
 
@@ -32,6 +32,26 @@ Every scenario runs for both `standard_user` and `problem_user` (22 cases per ac
 | CART-006 | Remove all products from the listing leaves an empty cart | REQ-007 |
 | CART-007 | Remove all products from the cart page leaves an empty cart | REQ-007 |
 
+### Checkout (CHK-001 to CHK-010)
+
+Every scenario runs for both `standard_user` and `problem_user` (25 cases per account), defined once in `support/checkout-scenarios.ts`.
+
+| ID | Scenario | Requirements |
+|---|---|---|
+| CO-001 | Start checkout with a product in the cart | CHK-001 |
+| CO-002 | Empty mandatory fields are rejected | CHK-002 |
+| CO-003 | Whitespace-only mandatory fields are rejected | CHK-002 |
+| CO-004 | Valid customer information opens the overview | CHK-003 |
+| CO-005 | Overview matches the cart (one, three, six products) | CHK-004 |
+| CO-006 | Subtotal, 8% tax and total (each product, three, six products) | CHK-005, CHK-006, CHK-007 |
+| CO-007 | Cancelling keeps the cart (information page, overview) | CHK-008 |
+| CO-008 | Completing an order shows a confirmation and empties the cart | CHK-009 |
+| CO-009 | An order cannot be completed with an empty cart | CHK-010 |
+
+Expected amounts are calculated in whole cents by `support/money.ts` from the listing prices, independently of the totals shown by the application.
+
+CO-009 passes only if the application visibly refuses the empty cart (disabled button or an error about the cart). A page that does not appear, a crash or an unrelated error fails the test (`support/checkout-step.ts`).
+
 ### Known defects (kept out of the regression suite)
 
 Confirmed application bugs are listed in `test-data/known-defects.ts`. Their cases are removed from the regression suite (`tests/`) and run in the known-defect suite (`known-defects/`) with **the same assertions**. A red regression run therefore always means a new problem. A guard test fails if the registry names a case that does not exist.
@@ -60,12 +80,12 @@ Every test runs in its own fresh browser context, so tests are independent and c
 ## Project structure
 
 ```
-pages/            Page objects (LoginPage, InventoryPage, CartPage, Header)
-tests/            Regression specs (login, cart)
+pages/            Page objects (login, inventory, cart, header, checkout information / overview / complete)
+tests/            Regression specs (login, cart, checkout) and unit tests
 known-defects/    Known-defect reproduction specs (expected to fail)
-support/          Shared cart scenarios and the known-defect classifier
+support/          Shared cart and checkout scenarios, price calculation, known-defect helpers
 reporters/        Known-defect reporter (classification and exit status)
-test-data/        Demo accounts, products, error messages, known-defect registry
+test-data/        Demo accounts, products, customer, error messages, known-defect registry
 scripts/          CI helper (verifies the known-defect report, writes the job summary)
 docs/             Test results, bug reports and evidence
 playwright.config.ts                 Regression suite config
@@ -93,7 +113,7 @@ On Windows, `npx playwright install` is enough (the `--with-deps` flag only inst
 
 | Command | What it does |
 |---|---|
-| `npm test` | Run the regression suite (login + cart) in Chromium, Firefox and WebKit |
+| `npm test` | Run the regression suite (login, cart, checkout) in Chromium, Firefox and WebKit |
 | `npm run test:chromium` | Run in Chromium only |
 | `npm run test:headed` | Run in Chromium with a visible browser window |
 | `npm run test:known-defects` | Run the known-defect suite in Chromium; passes only if every known bug still fails exactly as registered (see `docs/BUG-REPORTS.md`) |

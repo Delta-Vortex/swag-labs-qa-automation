@@ -16,7 +16,7 @@ export interface Account {
   readonly password: string;
 }
 
-interface Pages {
+export interface Pages {
   page: Page;
   inventory: InventoryPage;
   cart: CartPage;
@@ -34,7 +34,7 @@ export function caseKey(username: string, id: string, product?: string): string 
 }
 
 /** Adds products and checks each one registered, so later steps start from a known state. */
-async function addProducts(inventory: InventoryPage, names: readonly string[]): Promise<ProductSnapshot[]> {
+export async function addProducts(inventory: InventoryPage, names: readonly string[]): Promise<ProductSnapshot[]> {
   const snapshots: ProductSnapshot[] = [];
   for (const [index, name] of names.entries()) {
     snapshots.push(await inventory.productSnapshot(name));
