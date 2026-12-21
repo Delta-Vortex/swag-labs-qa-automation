@@ -65,9 +65,21 @@ BUG-005 also reproduces with key-by-key typing.
 
 ### Run 10 - GitHub Actions, all browsers
 
-Pending: added after the pull request run. Firefox and WebKit are **not verified** for checkout until then.
+- **Date:** 2026-12-21
+- **Run:** [Playwright Tests #9](https://github.com/Delta-Vortex/swag-labs-qa-automation/actions/runs/50788338356) on PR #3 (`test/checkout-automation`), commit `45046c5`
+- **regression job:** passed (2 min 45 s); 243 tests = 81 per browser
+- **known-defects job:** passed (8 min 56 s), status *as registered*
 
-### Checkout results by account (Chromium, run 9)
+| Browser | Reproduced (direct) | Blocked by defect | Unexpected failure | Unexpected pass | Not run | Total |
+|---|---|---|---|---|---|---|
+| Chromium | 12 | 28 | 0 | 0 | 0 | 40 |
+| Firefox | 12 | 28 | 0 | 0 | 0 | 40 |
+| WebKit | 12 | 28 | 0 | 0 | 0 | 40 |
+| **Total** | **36** | **84** | **0** | **0** | **0** | **120** |
+
+All five defects, including BUG-003 to BUG-005, are verified on their registered assertions in all three browsers. The results per account and requirement below are therefore the same in Chromium, Firefox and WebKit.
+
+### Checkout results by account (per browser, runs 9 and 10)
 
 | Account | Cases | Passed | Failed | Blocked | Defects |
 |---|---|---|---|---|---|
