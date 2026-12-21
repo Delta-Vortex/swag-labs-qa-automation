@@ -1,6 +1,13 @@
 import { type Locator, type Page, expect } from '@playwright/test';
 import { Header } from './Header';
 import { exactText, type ProductSnapshot } from '../test-data/products';
+import type { SortOption } from '../support/sorting';
+
+/** Everything the listing shows about a product. */
+export interface ListedProduct extends ProductSnapshot {
+  description: string;
+  image: string;
+}
 
 export class InventoryPage {
   readonly page: Page;
@@ -8,6 +15,7 @@ export class InventoryPage {
   readonly title: Locator;
   readonly inventoryList: Locator;
   readonly inventoryItems: Locator;
+  readonly sortControl: Locator;
   readonly menuButton: Locator;
   readonly logoutLink: Locator;
 
@@ -17,6 +25,7 @@ export class InventoryPage {
     this.title = page.locator('[data-test="title"]');
     this.inventoryList = page.locator('[data-test="inventory-list"]');
     this.inventoryItems = page.locator('[data-test="inventory-item"]');
+    this.sortControl = page.locator('[data-test="product-sort-container"]');
     this.menuButton = page.locator('#react-burger-menu-btn');
     this.logoutLink = page.locator('[data-test="logout-sidebar-link"]');
   }
@@ -61,6 +70,31 @@ export class InventoryPage {
       name: (await card.locator('[data-test="inventory-item-name"]').innerText()).trim(),
       price: (await card.locator('[data-test="inventory-item-price"]').innerText()).trim(),
     };
+  }
+
+  /** All products in the order displayed, read in one go so the list cannot change halfway. */
+  async products(): Promise<ListedProduct[]> {
+    return this.inventoryItems.evaluateAll((elements) =>
+      elements.map((el) => {
+        const text = (id: string) => el.querySelector(`[data-test="${id}"]`)?.textContent?.trim() ?? '';
+        return {
+          name: text('inventory-item-name'),
+          description: text('inventory-item-desc'),
+          price: text('inventory-item-price'),
+          image: el.querySelector('img')?.getAttribute('src') ?? '',
+        };
+      }),
+    );
+  }
+
+  async sortBy(option: SortOption): Promise<void> {
+    await this.sortControl.selectOption(option);
+  }
+
+  /** Opens the details page the way a customer does: by the product's name or its image. */
+  async openProduct(name: string, via: 'name' | 'image' = 'name'): Promise<void> {
+    const card = this.productCard(name);
+    await (via === 'name' ? card.locator('[data-test="inventory-item-name"]') : card.locator('img')).click();
   }
 
   async addToCart(name: string): Promise<void> {
