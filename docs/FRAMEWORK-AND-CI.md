@@ -73,15 +73,22 @@ If a known-defect job approaches 8 minutes again, split it with Playwright's `--
 
 ## QA-005: before and after
 
-Measured with `npm run ci:metrics -- <run id>`, which works for any run of this workflow.
+`npm run ci:metrics -- <run id>` measures any run of this workflow. The current run is measured in the summary of its `verify` job.
 
-| Metric | Before ([run #14](https://github.com/Delta-Vortex/swag-labs-qa-automation/actions/runs/50858256735)) | Target | After |
+| Metric | Before ([run #14](https://github.com/Delta-Vortex/swag-labs-qa-automation/actions/runs/50858256735)) | Target | After ([run #18](https://github.com/Delta-Vortex/swag-labs-qa-automation/actions/runs/50877920231)) |
 |---|---|---|---|
-| Known-defect CI duration | 14 min 54 s | under 8 min | _pending: first CI run_ |
-| Known-defect artifacts | about 1 GB | under 300 MB | _pending: first CI run_ |
-| Regression CI duration | 4 min 39 s | - | _pending: first CI run_ |
+| Known-defect CI duration (slowest browser) | 14 min 54 s | under 8 min | **5 min 31 s** (-63%) |
+| Known-defect artifacts | 1004.9 MB | under 300 MB | **130.9 MB** (-87%) |
+| Regression CI duration (slowest browser) | 4 min 39 s | - | 2 min 12 s |
+| Whole workflow | 15 min 4 s | - | 5 min 55 s |
 | Test executions | 573 | no reduction | 579 (573 + 2 new unit tests in 3 browsers) |
-| Unexpected failures | 0 | 0 | _pending: first CI run_ |
+| Unexpected failures | 0 | 0 | 0 |
+
+| Run #18 | Chromium | Firefox | WebKit |
+|---|---|---|---|
+| Known-defect job | 4 min 07 s | 5 min 31 s | 4 min 54 s |
+| Known-defect report | 40.1 MB | 27.3 MB | 63.5 MB |
+| Regression job | 1 min 22 s | 2 min 12 s | 1 min 59 s |
 
 ### Causes and changes
 
@@ -108,5 +115,5 @@ In the first optimized run (#17) `regression (webkit)` failed before any test st
 
 ### Costs
 
-- Six browser jobs repeat the setup (install, one browser), so total runner time does not fall as much as the waiting time.
+- The work is spread out, not reduced: all jobs together used 20 min 25 s of runner time (run #18) instead of 19 min 33 s (run #14), because every browser job repeats the setup.
 - With `BASE_URL` at its default, up to six jobs with two workers each use the public demo site at the same time, instead of two jobs.
