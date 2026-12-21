@@ -10,6 +10,7 @@ export default defineConfig({
     ['list'],
     ['html', { open: 'never' }],
     ['junit', { outputFile: 'test-results/junit.xml' }],
+    ['json', { outputFile: 'test-results/results.json' }], // read by scripts/verify-ci-results.mjs in CI
   ],
   use: {
     baseURL: process.env.BASE_URL ?? 'https://www.saucedemo.com',

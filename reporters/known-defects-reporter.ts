@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import type { FullConfig, FullResult, Reporter, Suite, TestCase, TestError, TestResult, TestStep } from '@playwright/test/reporter';
 import { classify, CASE_ANNOTATION, type CaseAnnotation, type Classification, type Verdict } from '../support/known-defect-classifier';
-import { knownDefects, type ExpectedOutcome } from '../test-data/known-defects';
+import { knownDefectScope, type ExpectedOutcome } from '../test-data/known-defects';
 
 /**
  * Reporter for the known-defect suite (playwright.known-defects.config.ts).
@@ -10,10 +10,13 @@ import { knownDefects, type ExpectedOutcome } from '../test-data/known-defects';
  * Classifies every known-defect test as reproduced / blocked / unexpected-failure /
  * unexpected-pass / not-run (see support/known-defect-classifier.ts), writes
  * known-defects-summary.json and .md, and sets the run's exit status:
- *   PASSED only if every registered case ran in every project AND ended exactly as registered.
+ *   PASSED only if every registered case in scope ran in every project AND ended exactly as registered.
  *   FAILED on any unexpected failure or pass, a missing/extra case, a global error,
  *   or an empty or interrupted run.
  * Expected failures therefore do not fail the run, and nothing unexpected can pass silently.
+ *
+ * Scope: all registered cases, or one functional area (option `suite`). The summary records it, so a
+ * partial run cannot be mistaken for a complete one.
  */
 
 interface Row {
@@ -44,12 +47,14 @@ function preconditionFailed(steps: TestStep[]): boolean {
 
 export default class KnownDefectsReporter implements Reporter {
   private outputFolder: string;
+  private scope: ReturnType<typeof knownDefectScope>;
   private suite?: Suite;
   private globalErrors: string[] = [];
   private testsStarted = 0;
 
-  constructor(options: { outputFolder?: string } = {}) {
+  constructor(options: { outputFolder?: string; suite?: string } = {}) {
     this.outputFolder = options.outputFolder ?? 'test-results-known-defects';
+    this.scope = knownDefectScope(options.suite);
   }
 
   onBegin(config: FullConfig, suite: Suite): void {
@@ -74,7 +79,7 @@ export default class KnownDefectsReporter implements Reporter {
 
     const rows: Row[] = [];
     const problems: string[] = [...this.globalErrors.map((e) => `Global error: ${e.split('\n')[0]}`)];
-    const registryKeys = Object.keys(knownDefects);
+    const registryKeys = Object.keys(this.scope.cases);
 
     for (const projectSuite of this.suite?.suites ?? []) {
       const project = projectSuite.project()?.name ?? projectSuite.title;
@@ -99,7 +104,7 @@ export default class KnownDefectsReporter implements Reporter {
     for (const r of rows.filter((r) => !r.expected)) problems.push(`[${r.project}] ${LABEL[r.classification]}: ${r.title} - ${r.reason}`);
 
     const ok = problems.length === 0;
-    this.write(rows, problems, ok, result.status);
+    this.write(rows, problems, ok, result);
     this.print(rows, problems, ok);
     return { status: ok ? 'passed' : 'failed' };
   }
@@ -131,17 +136,27 @@ export default class KnownDefectsReporter implements Reporter {
     >;
   }
 
-  private write(rows: Row[], problems: string[], ok: boolean, playwrightStatus: string): void {
+  private write(rows: Row[], problems: string[], ok: boolean, result: FullResult): void {
     fs.mkdirSync(this.outputFolder, { recursive: true });
     const projects = [...new Set(rows.map((r) => r.project))];
     const byProject = Object.fromEntries(projects.map((p) => [p, this.counts(rows.filter((r) => r.project === p))]));
     const totals = this.counts(rows);
 
-    const json = { ok, playwrightStatus, totals, byProject, problems, rows };
+    const json = {
+      ok,
+      suite: this.scope.suite,
+      registered: Object.keys(this.scope.cases).length,
+      playwrightStatus: result.status,
+      durationMs: Math.round(result.duration),
+      totals,
+      byProject,
+      problems,
+      rows,
+    };
     fs.writeFileSync(path.join(this.outputFolder, 'known-defects-summary.json'), JSON.stringify(json, null, 2));
 
     const md: string[] = [
-      '## Known defects',
+      this.scope.suite === 'all' ? '## Known defects' : `## Known defects (partial run: ${this.scope.suite} only)`,
       '',
       ok
         ? '**Status: as registered.** Every known defect still reproduces or blocks exactly as recorded in `test-data/known-defects.ts`.'
@@ -163,7 +178,7 @@ export default class KnownDefectsReporter implements Reporter {
   private print(rows: Row[], problems: string[], ok: boolean): void {
     const t = this.counts(rows);
     const line = CLASSES.map((c) => `${LABEL[c]}: ${t[c]}`).join(', ');
-    console.log(`\nKnown defects - ${line} (total ${rows.length})`);
+    console.log(`\nKnown defects [suite: ${this.scope.suite}] - ${line} (total ${rows.length})`);
     if (ok) {
       console.log('Known defects: all cases behaved as registered. Expected failures above are not new problems.');
     } else {

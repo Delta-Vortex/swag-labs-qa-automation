@@ -175,9 +175,23 @@ export const knownInventoryDefects: Readonly<Record<string, KnownDefectCase>> = 
   [key('INV-IMG')]: reproduced(bugs['BUG-008'], inventoryMessages.ownImage),
 };
 
-/** Every registered case. The known-defect reporter requires all of them to run. */
-export const knownDefects: Readonly<Record<string, KnownDefectCase>> = {
-  ...knownCartDefects,
-  ...knownCheckoutDefects,
-  ...knownInventoryDefects,
+/**
+ * Registered cases per functional area. The name is also the spec file's prefix:
+ * known-defects/<name>.known-defects.spec.ts. Add new areas here.
+ */
+export const knownDefectSuites: Readonly<Record<string, Readonly<Record<string, KnownDefectCase>>>> = {
+  cart: knownCartDefects,
+  checkout: knownCheckoutDefects,
+  inventory: knownInventoryDefects,
 };
+
+/** Every registered case. */
+export const knownDefects: Readonly<Record<string, KnownDefectCase>> = Object.assign({}, ...Object.values(knownDefectSuites));
+
+/** The cases a run must contain: all of them (default), or those of one functional area. */
+export function knownDefectScope(suite = 'all'): { suite: string; cases: Readonly<Record<string, KnownDefectCase>> } {
+  if (suite === 'all') return { suite, cases: knownDefects };
+  if (Object.hasOwn(knownDefectSuites, suite)) return { suite, cases: knownDefectSuites[suite] };
+  // Never fall back to "all" or to nothing: a typing error must not look like a valid run.
+  throw new Error(`Unknown known-defect suite "${suite}". Use one of: all, ${Object.keys(knownDefectSuites).join(', ')}`);
+}

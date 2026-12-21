@@ -88,6 +88,7 @@ The known-defect reporter (`reporters/known-defects-reporter.ts`) classifies eve
 | The test fails for another reason | Login broken, site down, browser missing, a different assertion | Unexpected failure |
 | The test passes | The bug was fixed | Unexpected pass: re-test the bug, then delete its entry |
 | A registered case did not run | Renamed scenario, filter, crash | Not run / registered case not planned |
+| The case ran out of time | Too slow to finish, even if the registered assertion failed first | Unexpected failure |
 | No report at all | Suite or reporter did not start | `scripts/known-defects-summary.mjs` fails the CI job |
 
 The classification logic is unit-tested in `tests/known-defect-classifier.spec.ts`.
@@ -105,8 +106,8 @@ known-defects/    Known-defect reproduction specs (expected to fail)
 support/          Shared inventory, cart and checkout scenarios, price and sort order calculation, known-defect helpers
 reporters/        Known-defect reporter (classification and exit status)
 test-data/        Demo accounts, products, customer, error messages, known-defect registry
-scripts/          CI helper (verifies the known-defect report, writes the job summary)
-docs/             Test results, bug reports and evidence
+scripts/          Known-defect runner, CI checks (known-defect report, all browsers) and CI metrics
+docs/             Framework and CI guide, test results, bug reports and evidence
 playwright.config.ts                 Regression suite config
 playwright.known-defects.config.ts   Known-defect suite config
 .github/workflows/playwright.yml   CI pipeline (GitHub Actions)
@@ -136,9 +137,16 @@ On Windows, `npx playwright install` is enough (the `--with-deps` flag only inst
 | `npm run test:chromium` | Run in Chromium only |
 | `npm run test:headed` | Run in Chromium with a visible browser window |
 | `npm run test:known-defects` | Run the known-defect suite in Chromium; passes only if every known bug still fails exactly as registered (see `docs/BUG-REPORTS.md`) |
+| `npm run test:login`, `test:inventory`, `test:cart`, `test:checkout` | Run one regression suite; add `-- --project=chromium` for one browser |
+| `npm run test:unit` | Run the unit tests of the helper code |
+| `npm run test:known-defects:cart`, `:checkout`, `:inventory` | Run the known defects of one area in Chromium |
 | `npx playwright test -g "TC-005"` | Run a single test case by ID |
 | `npm run report` | Open the HTML report of the last run |
 | `npm run typecheck` | Type-check the TypeScript code |
+| `npm run test:scripts` | Test the CI scripts |
+| `npm run ci:metrics -- <run id>` | Show job times and artifact sizes of a GitHub Actions run |
+
+More about configuration, running suites and adding new ones: [`docs/FRAMEWORK-AND-CI.md`](docs/FRAMEWORK-AND-CI.md).
 
 ## Results and artefacts
 
@@ -159,12 +167,14 @@ The default credentials are the public demo accounts listed on the Swag Labs log
 
 ## Continuous integration
 
-`.github/workflows/playwright.yml` runs on every push and pull request to `main`, and on demand from the Actions tab. It has two jobs:
+`.github/workflows/playwright.yml` runs on every push and pull request to `main`, and on demand from the Actions tab:
 
-- **regression**: type check and the regression suite in Chromium, Firefox and WebKit. This job decides whether the build is green.
-- **known-defects**: the known-defect suite in all three browsers. The registered defect failures do not fail the job, but anything not as registered does (see *Known defects* above), as does a missing report or an infrastructure error. The job summary lists direct reproductions and blocked scenarios separately, per browser.
+- **checks**: type check and tests of the CI scripts.
+- **regression (chromium / firefox / webkit)**: the regression suite, one parallel job per browser.
+- **known-defects (chromium / firefox / webkit)**: the known-defect suite, one parallel job per browser. The registered defect failures do not fail the job, but anything not as registered does (see *Known defects* above), as does a missing report or an infrastructure error. Each job summary lists direct reproductions and blocked scenarios separately.
+- **verify**: decides whether the build is green. It fails if a browser's result is missing, partial or not as expected, or if fewer tests ran than `test-data/coverage-baseline.json` requires.
 
-Both jobs upload their HTML report and test artefacts (screenshots, traces, videos) as build artifacts.
+A failure in one browser does not stop the others. Each browser job uploads its HTML report with the evidence. Details, settings and measurements: [`docs/FRAMEWORK-AND-CI.md`](docs/FRAMEWORK-AND-CI.md).
 
 Retries are disabled (`retries: 0`), so a flaky test fails the run instead of passing silently on a second attempt. If a test fails intermittently, report it as a flaky test (with the run link and trace) rather than re-running until it passes.
 
