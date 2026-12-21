@@ -67,9 +67,27 @@ For BUG-006 the trace was checked to rule out an automation problem: the option 
 | Blocked by defect | 8 | 20 | 8 | 36 |
 | Unexpected failure / unexpected pass / not run | 0 | 0 | 0 | 0 |
 
-After this run the waiting time for the description and price in INV-007 was reduced from 5 s to 1 s, because the 12 BUG-007 cases would otherwise bring the CI job close to its 20 minute limit. The assertions are unchanged.
+After this run the waiting time for the description and price in INV-007 was reduced from 5 s to 1 s, because the 12 BUG-007 cases would otherwise bring the CI job close to its 20 minute limit. The assertions are unchanged, and run 14 includes this change.
 
-### Inventory results by account (Chromium, run 13)
+### Run 14 - GitHub Actions, all browsers
+
+- **Date:** 2026-12-21
+- **Run:** [Playwright Tests #14](https://github.com/Delta-Vortex/swag-labs-qa-automation/actions/runs/50858256735) on PR #4 (`test/inventory-automation`), commit `e59035a`
+- **regression job:** passed (4 min 39 s); 378 tests = 126 per browser
+- **known-defects job:** passed (14 min 54 s), status *as registered*
+
+| Browser | Reproduced (direct) | Blocked by defect | Unexpected failure | Unexpected pass | Not run | Total |
+|---|---|---|---|---|---|---|
+| Chromium | 29 | 36 | 0 | 0 | 0 | 65 |
+| Firefox | 29 | 36 | 0 | 0 | 0 | 65 |
+| WebKit | 29 | 36 | 0 | 0 | 0 | 65 |
+| **Total** | **87** | **108** | **0** | **0** | **0** | **195** |
+
+The counts follow from the registry: the known-defects job can only pass when every registered case ran in every browser and ended exactly as registered. BUG-006 to BUG-008 are therefore verified on their registered assertions in all three browsers, and the results per account and requirement below are the same in Chromium, Firefox and WebKit.
+
+**CI capacity:** the known-defects job now uses about 15 of its 20 allowed minutes, and its evidence artifact is about 1 GB. Both should be reduced before the next suite is added, for example by running one job per browser and no longer recording video for known defects.
+
+### Inventory results by account (per browser, runs 13 and 14)
 
 | Account | Cases | Passed | Failed | Blocked | Defects |
 |---|---|---|---|---|---|
