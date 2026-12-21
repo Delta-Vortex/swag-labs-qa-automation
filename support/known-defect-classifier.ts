@@ -61,6 +61,13 @@ export function classify(expectation: Expectation, observed: ObservedResult): Ve
     return { classification: 'unexpected-failure', expected: false, reason: `timed out: ${headline(errors[0] ?? '')}` };
   }
 
+  // If a soft assertion failed first, Playwright reports "failed" even when the test then ran out of
+  // time. The case did not finish, so its remaining checks are unknown: never a clean reproduction.
+  const timeout = errors.map(headline).find((e) => /^Test timeout of \d+ms exceeded/.test(e));
+  if (timeout) {
+    return { classification: 'unexpected-failure', expected: false, reason: `did not finish: ${timeout}` };
+  }
+
   const first = headline(errors[0] ?? '');
   if (first !== expectation.failsWith) {
     return {

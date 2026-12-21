@@ -9,9 +9,19 @@
     "test": "playwright test",
     "test:chromium": "playwright test --project=chromium",
     "test:headed": "playwright test --project=chromium --headed",
-    "test:known-defects": "playwright test --config=playwright.known-defects.config.ts --project=chromium",
+    "test:login": "playwright test tests/login.spec.ts",
+    "test:inventory": "playwright test tests/inventory.spec.ts",
+    "test:cart": "playwright test tests/cart.spec.ts",
+    "test:checkout": "playwright test tests/checkout.spec.ts",
+    "test:unit": "playwright test tests/checkout-step.spec.ts tests/known-defect-classifier.spec.ts tests/money.spec.ts tests/sorting.spec.ts --project=chromium",
+    "test:known-defects": "node scripts/run-known-defects.mjs all --project=chromium",
+    "test:known-defects:cart": "node scripts/run-known-defects.mjs cart --project=chromium",
+    "test:known-defects:checkout": "node scripts/run-known-defects.mjs checkout --project=chromium",
+    "test:known-defects:inventory": "node scripts/run-known-defects.mjs inventory --project=chromium",
+    "test:scripts": "node --test scripts/verify-ci-results.test.mjs scripts/ci-metrics.test.mjs",
     "report": "playwright show-report",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "ci:metrics": "node scripts/ci-metrics.mjs"
   },
   "license": "UNLICENSED",
   "devDependencies": {
