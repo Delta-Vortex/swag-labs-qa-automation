@@ -1,6 +1,6 @@
 # Swag Labs QA Automation
 
-Automated regression tests for the login, shopping cart and checkout functionality of [Swag Labs](https://www.saucedemo.com/), built with [Playwright](https://playwright.dev/) and TypeScript.
+Automated regression tests for the login, inventory, shopping cart and checkout functionality of [Swag Labs](https://www.saucedemo.com/), built with [Playwright](https://playwright.dev/) and TypeScript.
 
 This repository is intended to grow with future assignments for the same application.
 
@@ -52,6 +52,25 @@ Expected amounts are calculated in whole cents by `support/money.ts` from the li
 
 CO-009 passes only if the application visibly refuses the empty cart (disabled button or an error about the cart). A page that does not appear, a crash or an unrelated error fails the test (`support/checkout-step.ts`).
 
+### Inventory (INV-001 to INV-010)
+
+Every scenario runs for both `standard_user` and `problem_user` (28 cases per account), defined once in `support/inventory-scenarios.ts`. Case IDs match the acceptance criteria.
+
+| ID | Scenario |
+|---|---|
+| INV-001 | All six products are displayed exactly once, with a description and a valid price |
+| INV-002 to INV-005 | Sorting by name (A-Z, Z-A) and price (low-high, high-low) |
+| INV-006 | Sorting does not remove, duplicate or alter products (name, description, price, image), for each option |
+| INV-007 | The details page matches the listing: every product, opened by name and by image, and once after sorting |
+| INV-008 | Returning to the inventory with "Back to products" and with browser Back |
+| INV-009 | Sorting does not change the cart or the counter (three products, empty cart) |
+| INV-010 | All 12 possible switches between two sorting options |
+| INV-IMG | Every product shows its own image (additional check, not an acceptance criterion) |
+
+- Expected orders are calculated by `support/sorting.ts`, with its own unit tests. Prices are compared as whole cents. Products with the same price are accepted in either order.
+- The listing already opens in A-Z order, so a sort control that does nothing would look correct. Every sorting check therefore first proves that the list is in a different order.
+- INV-006 and INV-009 need working sorting. If sorting is broken they are reported as blocked, not as passed.
+
 ### Known defects (kept out of the regression suite)
 
 Confirmed application bugs are listed in `test-data/known-defects.ts`. Their cases are removed from the regression suite (`tests/`) and run in the known-defect suite (`known-defects/`) with **the same assertions**. A red regression run therefore always means a new problem. A guard test fails if the registry names a case that does not exist.
@@ -80,10 +99,10 @@ Every test runs in its own fresh browser context, so tests are independent and c
 ## Project structure
 
 ```
-pages/            Page objects (login, inventory, cart, header, checkout information / overview / complete)
-tests/            Regression specs (login, cart, checkout) and unit tests
+pages/            Page objects (login, inventory, product details, cart, header, checkout information / overview / complete)
+tests/            Regression specs (login, inventory, cart, checkout) and unit tests
 known-defects/    Known-defect reproduction specs (expected to fail)
-support/          Shared cart and checkout scenarios, price calculation, known-defect helpers
+support/          Shared inventory, cart and checkout scenarios, price and sort order calculation, known-defect helpers
 reporters/        Known-defect reporter (classification and exit status)
 test-data/        Demo accounts, products, customer, error messages, known-defect registry
 scripts/          CI helper (verifies the known-defect report, writes the job summary)
@@ -113,7 +132,7 @@ On Windows, `npx playwright install` is enough (the `--with-deps` flag only inst
 
 | Command | What it does |
 |---|---|
-| `npm test` | Run the regression suite (login, cart, checkout) in Chromium, Firefox and WebKit |
+| `npm test` | Run the regression suite (login, inventory, cart, checkout) in Chromium, Firefox and WebKit |
 | `npm run test:chromium` | Run in Chromium only |
 | `npm run test:headed` | Run in Chromium with a visible browser window |
 | `npm run test:known-defects` | Run the known-defect suite in Chromium; passes only if every known bug still fails exactly as registered (see `docs/BUG-REPORTS.md`) |
