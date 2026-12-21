@@ -1,6 +1,6 @@
-# Bug Reports - Shopping cart and checkout
+# Bug Reports - Shopping cart, checkout and inventory
 
-Defects found by the shopping cart suite (`tests/cart.spec.ts`) and the checkout suite (`tests/checkout.spec.ts`). Each one is registered in `test-data/known-defects.ts`, so its cases run in the known-defect suite (`npm run test:known-defects`, `known-defects/`) instead of the regression suite, with the same assertions. When a bug is fixed, its known-defect tests start passing: re-test it, then delete its entries so the cases go back to the regression suite.
+Defects found by the shopping cart (`tests/cart.spec.ts`), checkout (`tests/checkout.spec.ts`) and inventory (`tests/inventory.spec.ts`) suites. Each one is registered in `test-data/known-defects.ts`, so its cases run in the known-defect suite (`npm run test:known-defects`, `known-defects/`) instead of the regression suite, with the same assertions. When a bug is fixed, its known-defect tests start passing: re-test it, then delete its entries so the cases go back to the regression suite.
 
 | Bug ID | Title | Severity | Account | Requirements |
 |---|---|---|---|---|
@@ -9,10 +9,13 @@ Defects found by the shopping cart suite (`tests/cart.spec.ts`) and the checkout
 | BUG-003 | Checkout accepts whitespace-only first name, last name and postal code | Medium | `standard_user` | CHK-002 |
 | BUG-004 | An order can be completed with an empty cart | High | `standard_user` | CHK-010 |
 | BUG-005 | Last Name cannot be entered at checkout; typing overwrites First Name | Critical | `problem_user` | CHK-003 (blocks most of CHK-002 to CHK-010) |
+| BUG-006 | Sorting does nothing | High | `problem_user` | INV-003, INV-004, INV-005, INV-010 (blocks verification of INV-002, INV-006 and INV-009) |
+| BUG-007 | Every product link opens the wrong product | High | `problem_user` | INV-007 |
+| BUG-008 | All six products show the same unrelated image | Medium | `problem_user` | None of the QA-004 criteria; matches the reported "inconsistent product information" |
 
 The known-defect reporter only counts a test as reproducing a bug when it fails on the assertion registered for that bug; any other failure or a pass is reported as unexpected (see the README).
 
-`standard_user` showed no **cart** defects: all 22 cart cases passed for it in Chromium, Firefox and WebKit.
+`standard_user` showed no **cart** defects: all 22 cart cases passed for it in Chromium, Firefox and WebKit. It showed no **inventory** defects either: all 28 inventory cases passed in Chromium, Firefox and WebKit.
 
 ---
 
@@ -214,3 +217,120 @@ The same happens with three spaces in **Last Name** or **Zip/Postal Code**. Comp
 - CO-002 and CO-003 are counted as blocked because the form would reject the input for the wrong reason (missing last name), which would look like a pass.
 
 **Evidence for BUG-003 to BUG-005:** trace and video are created by `npm run test:known-defects` in `test-results-known-defects/`, and in CI in the `playwright-report-known-defects` artifact.
+
+---
+
+## BUG-006 - problem_user: sorting does nothing
+
+| Field | Value |
+|---|---|
+| Severity | **High**: the complete sorting function is unusable for this account and there is no workaround |
+| Affected account | `problem_user` (not reproduced with `standard_user`) |
+| Environment | https://www.saucedemo.com/ - Chromium (Playwright 1.66.1, Windows 11); Chromium, Firefox, WebKit (GitHub Actions, ubuntu-latest) - 2026-12-21 |
+| Requirements violated | INV-003, INV-004, INV-005, INV-010. Blocks verification of INV-002, INV-006, INV-009 and one INV-007 case |
+| Reproducibility | Always: 2 of 2 local runs (runs 12 and 13) and in Chromium, Firefox and WebKit in [CI run 50858256735](https://github.com/Delta-Vortex/swag-labs-qa-automation/actions/runs/50858256735), for all three options that differ from the initial order |
+| Status | Open |
+
+**Preconditions**
+- Logged in as `problem_user` / `secret_sauce`, on the Products page. The list is in A-Z order.
+
+**Steps to reproduce**
+1. Open the sort control at the top right.
+2. Select **Name (Z to A)**.
+3. Look at the order of the products and at the sort control.
+
+**Expected behaviour**
+- *Test.allTheThings() T-Shirt (Red)* is first and *Sauce Labs Backpack* is last. The control shows **Name (Z to A)**.
+
+**Actual behaviour**
+- The order does not change: *Sauce Labs Backpack* is still first. The control still shows **Name (A to Z)**.
+
+**Price (low to high)** and **Price (high to low)** do not change the list either: it stays $29.99, $9.99, $15.99, $49.99, $7.99, $15.99.
+
+**Supporting evidence**
+- Screenshot: [`docs/evidence/BUG-006-sort-not-applied.png`](evidence/BUG-006-sort-not-applied.png) (after selecting Z-A).
+- Failure message: `products should be displayed in order "Name (Z to A)"`.
+- Not an automation problem: the trace shows that the option `za` was selected in the control, and the same step sorts the list for `standard_user`.
+- Reproducing tests: `BUG-006 INV-003 | INV-004 | INV-005 | INV-010 [problem_user]`.
+
+**Affected test cases (problem_user)**
+- Direct reproductions (4 per browser): INV-003, INV-004, INV-005, INV-010.
+- Blocked, not additional reproductions (8 per browser): INV-002, INV-006 x4, INV-007 (after sorting), INV-009 x2.
+- INV-002 (A-Z) is blocked and not passed: the list is only in A-Z order because it opens that way, which says nothing about sorting.
+
+---
+
+## BUG-007 - problem_user: every product link opens the wrong product
+
+| Field | Value |
+|---|---|
+| Severity | **High**: customers get the name, description and price of another product, and the details of the Fleece Jacket cannot be reached from its own link |
+| Affected account | `problem_user` (not reproduced with `standard_user`) |
+| Environment | https://www.saucedemo.com/ - Chromium (Playwright 1.66.1, Windows 11); Chromium, Firefox, WebKit (GitHub Actions, ubuntu-latest) - 2026-12-21 |
+| Requirement violated | INV-007 |
+| Reproducibility | Always: 2 of 2 local runs (runs 12 and 13) and in Chromium, Firefox and WebKit in [CI run 50858256735](https://github.com/Delta-Vortex/swag-labs-qa-automation/actions/runs/50858256735), for all six products, through both the name and the image |
+| Status | Open |
+
+**Preconditions**
+- Logged in as `problem_user` / `secret_sauce`, on the Products page.
+
+**Steps to reproduce**
+1. Click the name (or the image) of *Sauce Labs Backpack*, $29.99.
+2. Look at the details page.
+
+**Expected behaviour**
+- The details page shows *Sauce Labs Backpack*, its description and $29.99.
+
+**Actual behaviour**
+- The details page shows another product:
+
+| Selected on the listing | Shown on the details page |
+|---|---|
+| Sauce Labs Backpack, $29.99 | Sauce Labs Fleece Jacket, $49.99 |
+| Sauce Labs Bike Light, $9.99 | Sauce Labs Bolt T-Shirt, $15.99 |
+| Sauce Labs Bolt T-Shirt, $15.99 | Sauce Labs Onesie, $7.99 |
+| Sauce Labs Fleece Jacket, $49.99 | "ITEM NOT FOUND", price "$√-1", with an active "Add to cart" button |
+| Sauce Labs Onesie, $7.99 | Test.allTheThings() T-Shirt (Red), $15.99 |
+| Test.allTheThings() T-Shirt (Red), $15.99 | Sauce Labs Backpack, $29.99 |
+
+**Supporting evidence**
+- Screenshots: [`BUG-007-backpack-opens-fleece-jacket.png`](evidence/BUG-007-backpack-opens-fleece-jacket.png), [`BUG-007-fleece-jacket-not-found.png`](evidence/BUG-007-fleece-jacket-not-found.png).
+- Failure message: `details page should show the name of the selected product`; description and price are also reported as different.
+- Reproducing tests: `BUG-007 INV-007 [problem_user] opening "<product>" by its name | image shows the same product`.
+
+**Affected test cases**: 12 direct reproductions per browser (six products, by name and by image).
+
+---
+
+## BUG-008 - problem_user: all six products show the same unrelated image
+
+| Field | Value |
+|---|---|
+| Severity | **Medium**: customers cannot see what the products look like on the listing; name, description and price are present |
+| Affected account | `problem_user` (not reproduced with `standard_user`) |
+| Environment | https://www.saucedemo.com/ - Chromium (Playwright 1.66.1, Windows 11); Chromium, Firefox, WebKit (GitHub Actions, ubuntu-latest) - 2026-12-21 |
+| Requirement violated | None of INV-001 to INV-010 mentions images. Reported because it matches the customer complaint about inconsistent product information. To be confirmed by the product owner |
+| Reproducibility | Always: 2 of 2 local runs (runs 12 and 13) and in Chromium, Firefox and WebKit in [CI run 50858256735](https://github.com/Delta-Vortex/swag-labs-qa-automation/actions/runs/50858256735) |
+| Status | Open |
+
+**Preconditions**
+- None.
+
+**Steps to reproduce**
+1. Log in as `problem_user` / `secret_sauce`.
+2. Look at the product images on the Products page.
+
+**Expected behaviour**
+- Every product shows its own image, as for `standard_user`.
+
+**Actual behaviour**
+- All six products show the same photo of a dog (`sl-404-*.jpg`). The image itself loads correctly.
+
+**Supporting evidence**
+- Screenshot: [`docs/evidence/BUG-008-same-image-for-all-products.png`](evidence/BUG-008-same-image-for-all-products.png).
+- Failure message: `every product should show its own image`; expected 6 different images, received 1.
+- Reproducing test: `BUG-008 INV-IMG [problem_user] every product shows its own image`.
+
+**Affected test cases**: 1 direct reproduction per browser.
+
+**Evidence for BUG-006 to BUG-008:** trace and video are created by `npm run test:known-defects` in `test-results-known-defects/`, and in CI in the `playwright-report-known-defects` artifact.
