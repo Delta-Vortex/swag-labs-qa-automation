@@ -1,5 +1,7 @@
+import { checkoutMessages } from '../support/checkout-messages';
+
 /**
- * Confirmed application defects, keyed by cart test case (see support/cart-scenarios.ts, caseKey()).
+ * Confirmed application defects, keyed by test case (see caseKey() in support/cart-scenarios.ts).
  *
  * A case listed here is removed from the normal regression suite (tests/) and runs instead in the
  * known-defect suite (known-defects/, `npm run test:known-defects`) with exactly the same assertions.
@@ -39,6 +41,18 @@ export const bugs = {
     bugId: 'BUG-002',
     summary: 'problem_user: "Remove" on the product listing does nothing for Backpack, Bike Light and Onesie',
   },
+  'BUG-003': {
+    bugId: 'BUG-003',
+    summary: 'Checkout accepts whitespace-only first name, last name and postal code',
+  },
+  'BUG-004': {
+    bugId: 'BUG-004',
+    summary: 'An order can be completed with an empty cart',
+  },
+  'BUG-005': {
+    bugId: 'BUG-005',
+    summary: 'problem_user: Last Name cannot be entered at checkout; typing overwrites First Name',
+  },
 } as const satisfies Record<string, KnownDefect>;
 
 const user = 'problem_user';
@@ -71,3 +85,50 @@ export const knownCartDefects: Readonly<Record<string, KnownDefectCase>> = {
     notRemovableFromListing.map((p) => [key('CART-003', p), reproduced(bugs['BUG-002'], 'button should change back to Add to cart')]),
   ),
 };
+
+/** Confirmed checkout defects (support/checkout-scenarios.ts). */
+const standardKey = (id: string, variant?: string) => (variant ? `standard_user | ${id} | ${variant}` : `standard_user | ${id}`);
+const blockedByLastName = blocked(bugs['BUG-005'], checkoutMessages.formHoldsInputPrecondition);
+
+export const knownCheckoutDefects: Readonly<Record<string, KnownDefectCase>> = {
+  // BUG-003, direct.
+  ...Object.fromEntries(
+    ['first name', 'last name', 'postal code'].map((field) => [
+      standardKey('CO-003', field),
+      reproduced(bugs['BUG-003'], checkoutMessages.mustNotProceed),
+    ]),
+  ),
+
+  // BUG-004, direct.
+  [standardKey('CO-009')]: reproduced(bugs['BUG-004'], checkoutMessages.emptyCartOrder),
+
+  // BUG-005, direct: entering valid information is the behaviour under test.
+  [key('CO-004')]: reproduced(bugs['BUG-005'], checkoutMessages.formHoldsInput),
+
+  // BUG-005, blocked: the case needs a last name in the form first.
+  [key('CO-002', 'first name')]: blockedByLastName,
+  [key('CO-002', 'postal code')]: blockedByLastName,
+  [key('CO-003', 'first name')]: blockedByLastName,
+  [key('CO-003', 'last name')]: blockedByLastName,
+  [key('CO-003', 'postal code')]: blockedByLastName,
+  [key('CO-005', 'one product')]: blockedByLastName,
+  [key('CO-005', 'three products')]: blockedByLastName,
+  [key('CO-006', 'Sauce Labs Backpack')]: blockedByLastName,
+  [key('CO-006', 'Sauce Labs Bike Light')]: blockedByLastName,
+  [key('CO-006', 'Sauce Labs Onesie')]: blockedByLastName,
+  [key('CO-006', 'three products')]: blockedByLastName,
+  [key('CO-007', 'overview')]: blockedByLastName,
+  [key('CO-008', 'one product')]: blockedByLastName,
+  [key('CO-008', 'three products')]: blockedByLastName,
+  [key('CO-009')]: blockedByLastName,
+
+  // BUG-001 (cart defect), blocked: the product cannot be added, so checkout is never reached.
+  ...Object.fromEntries(
+    notAddable.map((p) => [key('CO-006', p), blocked(bugs['BUG-001'], `"${p}" should show Remove after adding`)]),
+  ),
+  [key('CO-005', 'all six products')]: blocked(bugs['BUG-001'], `"${firstNotAddable}" should show Remove after adding`),
+  [key('CO-006', 'all six products')]: blocked(bugs['BUG-001'], `"${firstNotAddable}" should show Remove after adding`),
+};
+
+/** Every registered case. The known-defect reporter requires all of them to run. */
+export const knownDefects: Readonly<Record<string, KnownDefectCase>> = { ...knownCartDefects, ...knownCheckoutDefects };

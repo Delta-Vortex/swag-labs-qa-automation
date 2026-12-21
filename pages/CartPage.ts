@@ -6,6 +6,22 @@ export interface CartLine extends ProductSnapshot {
   quantity: string;
 }
 
+/** Reads product lines. The cart and the checkout overview use the same markup. */
+export function readLines(items: Locator): Promise<CartLine[]> {
+  return items.evaluateAll((elements) =>
+    elements.map((el) => ({
+      name: el.querySelector('[data-test="inventory-item-name"]')?.textContent?.trim() ?? '',
+      price: el.querySelector('[data-test="inventory-item-price"]')?.textContent?.trim() ?? '',
+      quantity: el.querySelector('[data-test="item-quantity"]')?.textContent?.trim() ?? '',
+    })),
+  );
+}
+
+/** Order is not a requirement, so lines are compared sorted by name. */
+export function sortedLines(lines: readonly CartLine[]): CartLine[] {
+  return [...lines].sort((a, b) => a.name.localeCompare(b.name));
+}
+
 export class CartPage {
   readonly page: Page;
   readonly header: Header;
@@ -48,14 +64,12 @@ export class CartPage {
     await this.continueShoppingButton.click();
   }
 
+  async checkout(): Promise<void> {
+    await this.checkoutButton.click();
+  }
+
   async lines(): Promise<CartLine[]> {
-    return this.items.evaluateAll((elements) =>
-      elements.map((el) => ({
-        name: el.querySelector('[data-test="inventory-item-name"]')?.textContent?.trim() ?? '',
-        price: el.querySelector('[data-test="inventory-item-price"]')?.textContent?.trim() ?? '',
-        quantity: el.querySelector('[data-test="item-quantity"]')?.textContent?.trim() ?? '',
-      })),
-    );
+    return readLines(this.items);
   }
 
   /**
@@ -65,9 +79,8 @@ export class CartPage {
   async expectContents(expected: readonly ProductSnapshot[]): Promise<void> {
     await this.expectLoaded();
     await expect.soft(this.items, `cart should contain ${expected.length} line(s)`).toHaveCount(expected.length);
-    const byName = (a: ProductSnapshot, b: ProductSnapshot) => a.name.localeCompare(b.name);
-    const actual = (await this.lines()).sort(byName);
-    const wanted = expected.map((p) => ({ ...p, quantity: '1' })).sort(byName);
+    const actual = sortedLines(await this.lines());
+    const wanted = sortedLines(expected.map((p) => ({ ...p, quantity: '1' })));
     expect(actual, 'cart lines (name, price, quantity)').toEqual(wanted);
   }
 }

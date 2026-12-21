@@ -1,7 +1,132 @@
 # Test Execution Results
 
+- [Checkout assignment (Run 8 to 11, QA-003)](#checkout-assignment-qa-003)
 - [Shopping cart assignment (Run 3 to 7, including QA-002.1)](#shopping-cart-assignment)
 - [Login assignment (Run 1 and 2)](#login-assignment)
+
+## Checkout assignment (QA-003)
+
+Requirements CHK-001 to CHK-010, accounts `standard_user` and `problem_user`, 25 cases per account, defined once in `support/checkout-scenarios.ts`. Results are counted as in the cart assignment: *failed* is a direct reproduction, *blocked* could not be executed because of a defect. Defects: [`BUG-REPORTS.md`](BUG-REPORTS.md).
+
+### Release recommendation
+
+**Do not release.** This applies to checkout and to the application as a whole.
+
+| Scope | Release-blocking defects | Other open defects |
+|---|---|---|
+| Checkout | BUG-004 (High), BUG-005 (Critical) | BUG-003 (Medium): violates CHK-002; fix in the same release unless the product owner accepts the risk |
+| Entire application | BUG-001 (High), BUG-004, BUG-005 | BUG-002 (Medium): workaround exists (remove from the cart page); BUG-003 |
+
+- BUG-001 is a cart defect, but it blocks an application release: `problem_user` cannot buy three of the six products. Fixing the checkout defects alone does not solve this.
+- For `standard_user`, purchases work and every amount checked was correct, but an order without products is confirmed (BUG-004) and checkout continues without usable customer information (BUG-003).
+- `problem_user` cannot complete any purchase (BUG-005).
+
+### Scenarios and requirement coverage
+
+| ID | Scenario | Cases | Requirements |
+|---|---|---|---|
+| CO-001 | Start checkout with a product in the cart | 1 | CHK-001 |
+| CO-002 | Empty first name, last name, postal code, and completely empty form | 4 | CHK-002 |
+| CO-003 | Whitespace-only first name, last name, postal code | 3 | CHK-002 |
+| CO-004 | Valid information opens the overview | 1 | CHK-003 |
+| CO-005 | Overview matches the cart: one, three and six products | 3 | CHK-004 |
+| CO-006 | Subtotal, tax and total: each product alone, three and six products | 8 | CHK-005, CHK-006, CHK-007 |
+| CO-007 | Cancel on the information page and on the overview keeps the cart | 2 | CHK-008 |
+| CO-008 | Complete an order with one and three products: confirmation, empty cart | 2 | CHK-009 |
+| CO-009 | Attempt to complete an order with an empty cart | 1 | CHK-010 |
+
+Expected amounts are calculated in whole cents from the prices on the product listing (`support/money.ts`, with its own unit tests), never from amounts displayed at checkout.
+
+### Run 8 - local, Chromium (first checkout run, no checkout defects registered)
+
+- **Date:** 2026-12-21
+- **Environment:** Windows 11, Playwright 1.66.1, Chromium, branch `test/checkout-automation`
+- **Command:** `npx playwright test --project=chromium`
+- **Result:** 106 executed - **81 passed, 25 failed** (49.7 s). All failures are checkout cases; login and cart passed.
+
+| Classification | Count | Cases |
+|---|---|---|
+| Application defect - failed (direct reproduction) | 5 | `standard_user`: CO-003 x3 (BUG-003), CO-009 (BUG-004). `problem_user`: CO-004 (BUG-005) |
+| Blocked by BUG-005 | 15 | `problem_user`: CO-002 x2, CO-003 x3, CO-005 x2, CO-006 x4, CO-007 overview, CO-008 x2, CO-009 |
+| Blocked by BUG-001 (existing cart defect, not a new checkout defect) | 5 | `problem_user`: CO-005 all six; CO-006 Bolt T-Shirt, Fleece Jacket, Red T-Shirt, all six |
+| Test (automation) defect | 0 | - |
+| Environment problem | 0 | - |
+
+The 25 cases were then registered in `test-data/known-defects.ts` with their exact failing assertion. Form input was changed from setting the value at once to typing key by key, to rule out that BUG-005 is caused by the automation.
+
+### Run 9 - local, Chromium, checkout defects registered
+
+- **Date:** 2026-12-21
+- **Commands:** `npx playwright test --project=chromium`, `npm run test:known-defects`
+- **Regression:** **81 passed, 0 failed** (23.7 s): 9 login, 30 cart, 26 checkout, 16 unit tests
+- **Known-defect suite:** 40 executed, status *as registered*
+
+| Classification | Cart | Checkout | Total |
+|---|---|---|---|
+| Reproduced (direct) | 7 | 5 | 12 |
+| Blocked by defect | 8 | 20 | 28 |
+| Unexpected failure / unexpected pass / not run | 0 | 0 | 0 |
+
+BUG-005 also reproduces with key-by-key typing.
+
+### Run 10 - GitHub Actions, all browsers
+
+- **Date:** 2026-12-21
+- **Run:** [Playwright Tests #9](https://github.com/Delta-Vortex/swag-labs-qa-automation/actions/runs/50788338356) on PR #3 (`test/checkout-automation`), commit `45046c5`
+- **regression job:** passed (2 min 45 s); 243 tests = 81 per browser
+- **known-defects job:** passed (8 min 56 s), status *as registered*
+
+| Browser | Reproduced (direct) | Blocked by defect | Unexpected failure | Unexpected pass | Not run | Total |
+|---|---|---|---|---|---|---|
+| Chromium | 12 | 28 | 0 | 0 | 0 | 40 |
+| Firefox | 12 | 28 | 0 | 0 | 0 | 40 |
+| WebKit | 12 | 28 | 0 | 0 | 0 | 40 |
+| **Total** | **36** | **84** | **0** | **0** | **0** | **120** |
+
+All five defects, including BUG-003 to BUG-005, are verified on their registered assertions in all three browsers. The results per account and requirement below are therefore the same in Chromium, Firefox and WebKit.
+
+### Run 11 - local, Chromium, after review of CO-009
+
+- **Date:** 2026-12-21
+- **Reason:** review comment on CO-009. The test returned successfully when an expected element did not appear within five seconds, so a crash, failed navigation or slow page could have passed as "checkout refused"
+- **Change:** every step must now end in a positively observed outcome (`support/checkout-step.ts`). Only a disabled button or an error about the cart counts as a refusal, and the shop must still work with an empty cart afterwards. A missing page or an unrelated error fails the test. The decision has its own tests (`tests/checkout-step.spec.ts`, 8 cases)
+- **Effect on earlier results:** none. In runs 8 to 10 CO-009 failed for `standard_user` because the order confirmation was displayed, and was blocked for `problem_user`; it never passed
+- **Commands:** `npx playwright test --project=chromium`, `npm run test:known-defects`
+- **Regression:** **89 passed, 0 failed** (81 + 8 new)
+- **Known-defect suite:** 40 executed, status *as registered* (12 reproduced, 28 blocked, 0 unexpected). BUG-004 still reproduces with the stricter test
+- **CI:** all three browsers run on PR #3; see the checks on the pull request
+
+### Checkout results by account (per browser, runs 9 to 11)
+
+| Account | Cases | Passed | Failed | Blocked | Defects |
+|---|---|---|---|---|---|
+| `standard_user` | 25 | 21 | 4 | 0 | BUG-003, BUG-004 |
+| `problem_user` | 25 | 4 | 1 | 20 | BUG-005, BUG-001 |
+| **Total checkout** | **50** | **25** | **5** | **20** | |
+
+### Requirement status
+
+| Requirement | standard_user | problem_user |
+|---|---|---|
+| CHK-001 start checkout | Met | Met |
+| CHK-002 mandatory information | **Not met** - empty values are rejected, whitespace-only values are accepted (BUG-003) | Partly verified - empty last name and empty form are rejected; the rest is blocked (BUG-005) |
+| CHK-003 valid information opens overview | Met | **Not met** (BUG-005) |
+| CHK-004 overview matches cart | Met | Blocked |
+| CHK-005 subtotal | Met | Blocked |
+| CHK-006 tax | Met | Blocked |
+| CHK-007 total | Met | Blocked |
+| CHK-008 cancel keeps the cart | Met | Partly verified - met on the information page; overview blocked (BUG-005) |
+| CHK-009 confirmation and empty cart | Met | Blocked |
+| CHK-010 no order with an empty cart | **Not met** (BUG-004) | Blocked |
+
+### Coverage limitations and blocked scenarios
+
+- **`problem_user`:** nothing after the information page can be verified until BUG-005 is fixed. Pages were deliberately not opened by URL to get around the defect, because a customer cannot do that either.
+- **Quantities:** the tests found no quantity control in the cart, so only quantity 1 is verified.
+- **Prices:** expected amounts start from the listing price. A price that is already wrong on the listing would not be detected.
+- **CHK-002:** the ticket specifies no error texts, so the tests require a visible error and no progress, not a specific text. Whitespace is tested with spaces, not tabs or other whitespace characters.
+- **CHK-010:** the ticket does not say how the application should refuse an empty cart. The test accepts a disabled button or an error that mentions the cart, basket, items or products. If the fix refuses in another way, the test fails and must be adapted to the agreed behaviour.
+- Not covered: payment and shipping information, the "Generate PDF order" button, postal code formats, browser Back/reload during checkout.
 
 ## Shopping cart assignment
 

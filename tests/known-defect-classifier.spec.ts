@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { classify, headline } from '../support/known-defect-classifier';
-import { knownCartDefects } from '../test-data/known-defects';
+import { knownDefects } from '../test-data/known-defects';
 
 /**
  * Unit tests for the known-defect classifier (no browser needed). They pin down that only the
@@ -73,8 +73,8 @@ test.describe('Known-defect classifier', () => {
   });
 
   test('registry: blocked cases point at a precondition message, reproductions do not', () => {
-    for (const [key, entry] of Object.entries(knownCartDefects)) {
-      const precondition = entry.failsWith.endsWith('after adding');
+    for (const [key, entry] of Object.entries(knownDefects)) {
+      const precondition = /(after adding|before continuing)$/.test(entry.failsWith);
       expect(precondition, key).toBe(entry.outcome === 'blocked');
     }
   });
