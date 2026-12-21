@@ -13,6 +13,9 @@ export const users = {
 /** Accounts covered by the shopping cart suite. Both must meet the same requirements. */
 export const cartUsers = [users.standard, users.problem] as const;
 
+/** Accounts covered by the checkout suite (QA-003). Both must meet the same requirements. */
+export const checkoutUsers = [users.standard, users.problem] as const;
+
 export const invalidPassword = 'wrong_password';
 
 /** Exact error texts shown by the application. */

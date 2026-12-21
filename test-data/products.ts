@@ -17,6 +17,9 @@ export const navigationSubset: readonly ProductName[] = [
   'Sauce Labs Onesie',
 ];
 
+/** Multi-product order for checkout: the products problem_user can add despite BUG-001. */
+export const multiProductOrder: readonly ProductName[] = navigationSubset;
+
 export interface ProductSnapshot {
   name: string;
   price: string;
