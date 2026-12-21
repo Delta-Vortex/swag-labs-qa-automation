@@ -42,15 +42,24 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - name: Install browser
+        # Retried because package servers are sometimes unavailable. Tests are never retried.
+        run: |
+          for attempt in 1 2 3; do
+            if npx playwright install --with-deps ${{ matrix.browser }}; then exit 0; fi
+            echo "::warning::Browser installation failed (attempt $attempt of 3)"
+            if [ "$attempt" -lt 3 ]; then sleep 30; fi
+          done
+          exit 1
       - name: Run regression suite
+        id: tests
         timeout-minutes: 15 # shorter than the job, so evidence is still uploaded after a hang
         run: npx playwright test --project=${{ matrix.browser }}
       - name: Collect result for the verify job
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.tests.outcome != 'skipped' }}
         run: mkdir -p ci-results && cp test-results/results.json ci-results/regression-${{ matrix.browser }}.json
       - uses: actions/upload-artifact@v6
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.tests.outcome != 'skipped' }}
         with:
           name: result-regression-${{ matrix.browser }}
           path: ci-results/
@@ -59,7 +68,7 @@ jobs:
           retention-days: 14
       # The HTML report already contains the trace, screenshot and video of every failed test.
       - uses: actions/upload-artifact@v6
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.tests.outcome != 'skipped' }}
         with:
           name: report-regression-${{ matrix.browser }}
           path: playwright-report/
@@ -67,7 +76,7 @@ jobs:
           retention-days: 14
       - name: Upload raw evidence if there is no HTML report
         uses: actions/upload-artifact@v6
-        if: ${{ !cancelled() && hashFiles('playwright-report/index.html') == '' }}
+        if: ${{ !cancelled() && steps.tests.outcome != 'skipped' && hashFiles('playwright-report/index.html') == '' }}
         with:
           name: raw-regression-${{ matrix.browser }}
           path: test-results/
@@ -93,18 +102,27 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - name: Install browser
+        # Retried because package servers are sometimes unavailable. Tests are never retried.
+        run: |
+          for attempt in 1 2 3; do
+            if npx playwright install --with-deps ${{ matrix.browser }}; then exit 0; fi
+            echo "::warning::Browser installation failed (attempt $attempt of 3)"
+            if [ "$attempt" -lt 3 ]; then sleep 30; fi
+          done
+          exit 1
       - name: Run known-defect suite
+        id: tests
         timeout-minutes: 15
         run: npx playwright test --config=playwright.known-defects.config.ts --project=${{ matrix.browser }}
       - name: Verify and summarise known defects
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.tests.outcome != 'skipped' }}
         run: node scripts/known-defects-summary.mjs test-results-known-defects >> "$GITHUB_STEP_SUMMARY"
       - name: Collect result for the verify job
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.tests.outcome != 'skipped' }}
         run: mkdir -p ci-results && cp test-results-known-defects/known-defects-summary.json ci-results/known-defects-${{ matrix.browser }}.json
       - uses: actions/upload-artifact@v6
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.tests.outcome != 'skipped' }}
         with:
           name: result-known-defects-${{ matrix.browser }}
           path: ci-results/
@@ -112,7 +130,7 @@ jobs:
           overwrite: true
           retention-days: 14
       - uses: actions/upload-artifact@v6
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.tests.outcome != 'skipped' }}
         with:
           name: report-known-defects-${{ matrix.browser }}
           path: playwright-report-known-defects/
@@ -120,7 +138,7 @@ jobs:
           retention-days: 14
       - name: Upload raw evidence if there is no HTML report
         uses: actions/upload-artifact@v6
-        if: ${{ !cancelled() && hashFiles('playwright-report-known-defects/index.html') == '' }}
+        if: ${{ !cancelled() && steps.tests.outcome != 'skipped' && hashFiles('playwright-report-known-defects/index.html') == '' }}
         with:
           name: raw-known-defects-${{ matrix.browser }}
           path: test-results-known-defects/
