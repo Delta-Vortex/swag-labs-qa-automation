@@ -2,8 +2,9 @@ import { defineConfig } from '@playwright/test';
 import baseConfig from './playwright.config';
 
 /**
- * Known-defect reproduction suite, kept apart from the regression suite (tests/)
- * so CI results stay interpretable. Same browsers and settings, own output folders.
+ * Known-defect suite, kept apart from the regression suite (tests/) so CI results stay
+ * interpretable. Same browsers and settings, own output folders. The known-defect reporter
+ * makes the run pass only when every registered defect behaves exactly as registered.
  */
 export default defineConfig({
   ...baseConfig,
@@ -15,5 +16,7 @@ export default defineConfig({
     ['list'],
     ['html', { open: 'never', outputFolder: 'playwright-report-known-defects' }],
     ['junit', { outputFile: 'test-results-known-defects/junit.xml' }],
+    // Last on purpose: classifies each result and sets the run's exit status (see the reporter).
+    ['./reporters/known-defects-reporter.ts', { outputFolder: 'test-results-known-defects' }],
   ],
 });
