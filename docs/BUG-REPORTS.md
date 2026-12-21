@@ -15,7 +15,7 @@ Defects found by the shopping cart (`tests/cart.spec.ts`), checkout (`tests/chec
 
 The known-defect reporter only counts a test as reproducing a bug when it fails on the assertion registered for that bug; any other failure or a pass is reported as unexpected (see the README).
 
-`standard_user` showed no **cart** defects: all 22 cart cases passed for it in Chromium, Firefox and WebKit. It showed no **inventory** defects either: all 28 inventory cases passed in Chromium.
+`standard_user` showed no **cart** defects: all 22 cart cases passed for it in Chromium, Firefox and WebKit. It showed no **inventory** defects either: all 28 inventory cases passed in Chromium, Firefox and WebKit.
 
 ---
 
@@ -226,9 +226,9 @@ The same happens with three spaces in **Last Name** or **Zip/Postal Code**. Comp
 |---|---|
 | Severity | **High**: the complete sorting function is unusable for this account and there is no workaround |
 | Affected account | `problem_user` (not reproduced with `standard_user`) |
-| Environment | https://www.saucedemo.com/ - Chromium (Playwright 1.66.1, Windows 11) - 2026-12-21 |
+| Environment | https://www.saucedemo.com/ - Chromium (Playwright 1.66.1, Windows 11); Chromium, Firefox, WebKit (GitHub Actions, ubuntu-latest) - 2026-12-21 |
 | Requirements violated | INV-003, INV-004, INV-005, INV-010. Blocks verification of INV-002, INV-006, INV-009 and one INV-007 case |
-| Reproducibility | Always: 2 of 2 local runs (runs 12 and 13), for all three options that differ from the initial order |
+| Reproducibility | Always: 2 of 2 local runs (runs 12 and 13) and in Chromium, Firefox and WebKit in [CI run 50858256735](https://github.com/Delta-Vortex/swag-labs-qa-automation/actions/runs/50858256735), for all three options that differ from the initial order |
 | Status | Open |
 
 **Preconditions**
@@ -266,9 +266,9 @@ The same happens with three spaces in **Last Name** or **Zip/Postal Code**. Comp
 |---|---|
 | Severity | **High**: customers get the name, description and price of another product, and the details of the Fleece Jacket cannot be reached from its own link |
 | Affected account | `problem_user` (not reproduced with `standard_user`) |
-| Environment | https://www.saucedemo.com/ - Chromium (Playwright 1.66.1, Windows 11) - 2026-12-21 |
+| Environment | https://www.saucedemo.com/ - Chromium (Playwright 1.66.1, Windows 11); Chromium, Firefox, WebKit (GitHub Actions, ubuntu-latest) - 2026-12-21 |
 | Requirement violated | INV-007 |
-| Reproducibility | Always: 2 of 2 local runs (runs 12 and 13), for all six products, through both the name and the image |
+| Reproducibility | Always: 2 of 2 local runs (runs 12 and 13) and in Chromium, Firefox and WebKit in [CI run 50858256735](https://github.com/Delta-Vortex/swag-labs-qa-automation/actions/runs/50858256735), for all six products, through both the name and the image |
 | Status | Open |
 
 **Preconditions**
@@ -308,9 +308,9 @@ The same happens with three spaces in **Last Name** or **Zip/Postal Code**. Comp
 |---|---|
 | Severity | **Medium**: customers cannot see what the products look like on the listing; name, description and price are present |
 | Affected account | `problem_user` (not reproduced with `standard_user`) |
-| Environment | https://www.saucedemo.com/ - Chromium (Playwright 1.66.1, Windows 11) - 2026-12-21 |
+| Environment | https://www.saucedemo.com/ - Chromium (Playwright 1.66.1, Windows 11); Chromium, Firefox, WebKit (GitHub Actions, ubuntu-latest) - 2026-12-21 |
 | Requirement violated | None of INV-001 to INV-010 mentions images. Reported because it matches the customer complaint about inconsistent product information. To be confirmed by the product owner |
-| Reproducibility | Always: 2 of 2 local runs (runs 12 and 13) |
+| Reproducibility | Always: 2 of 2 local runs (runs 12 and 13) and in Chromium, Firefox and WebKit in [CI run 50858256735](https://github.com/Delta-Vortex/swag-labs-qa-automation/actions/runs/50858256735) |
 | Status | Open |
 
 **Preconditions**
