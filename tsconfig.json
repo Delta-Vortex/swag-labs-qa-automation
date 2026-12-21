@@ -17,6 +17,7 @@
     "pages",
     "support",
     "test-data",
+    "reporters",
     "playwright.config.ts",
     "playwright.known-defects.config.ts"
   ]

@@ -31,9 +31,10 @@ jobs:
             test-results/
           retention-days: 14
 
-  # Known-defect reproductions (known-defects/). Expected to FAIL until the bugs are fixed,
-  # so their failures do not turn the build red. The job summary shows how many still reproduce
-  # and warns when one starts passing (bug possibly fixed -> re-test and update the registry).
+  # Known-defect suite (known-defects/). The expected failures of registered defects do not fail
+  # this job; it fails when anything is NOT as registered: an unexpected failure (e.g. login broken),
+  # an unexpected pass (bug possibly fixed), a missing case, a missing report, or an infrastructure
+  # error. Direct reproductions and blocked scenarios are counted separately in the job summary.
   known-defects:
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -45,12 +46,11 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps
-      - name: Run known-defect suite (expected to fail)
-        continue-on-error: true
-        run: npx playwright test --config=playwright.known-defects.config.ts --pass-with-no-tests
-      - name: Summarise known defects
+      - name: Run known-defect suite
+        run: npx playwright test --config=playwright.known-defects.config.ts
+      - name: Verify and summarise known defects
         if: ${{ !cancelled() }}
-        run: node scripts/known-defects-summary.mjs test-results-known-defects/junit.xml >> "$GITHUB_STEP_SUMMARY"
+        run: node scripts/known-defects-summary.mjs test-results-known-defects >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v6
         if: ${{ !cancelled() }}
         with:
