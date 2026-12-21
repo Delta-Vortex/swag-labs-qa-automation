@@ -20,7 +20,7 @@ The known-defect reporter only counts a test as reproducing a bug when it fails 
 
 | Field | Value |
 |---|---|
-| Severity | **High**: half of the catalogue cannot be bought by this account; no workaround |
+| Severity | **High**: half of the catalogue cannot be bought by this account; no workaround. Blocks a release of the application |
 | Affected account | `problem_user` (not reproduced with `standard_user`) |
 | Environment | https://www.saucedemo.com/ - Chromium (Playwright 1.66.1, Windows 11); Chromium, Firefox, WebKit (GitHub Actions, ubuntu-latest) - 2026-12-20 |
 | Requirements violated | REQ-001 (users must be able to add any available product). The cart badge and cart contents stay consistent with each other (nothing was added), so REQ-003/REQ-004 are not violated. REQ-002 is met for the addable products; adding all six fails only because of this defect. Blocks verification of REQ-005 for these products and of REQ-007 |
@@ -165,7 +165,7 @@ The same happens with three spaces in **Last Name** or **Zip/Postal Code**. Comp
 - The customer is stopped before the order is completed. The requirement does not say at which step.
 
 **Actual behaviour**
-- No step stops the customer. *Checkout: Complete!* opens with "Thank you for your order!".
+- No step refuses the empty cart. *Checkout: Complete!* opens with "Thank you for your order!".
 
 **Supporting evidence**
 - Screenshot: [`docs/evidence/BUG-004-empty-cart-order-confirmed.png`](evidence/BUG-004-empty-cart-order-confirmed.png).

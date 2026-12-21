@@ -50,6 +50,8 @@ Every scenario runs for both `standard_user` and `problem_user` (25 cases per ac
 
 Expected amounts are calculated in whole cents by `support/money.ts` from the listing prices, independently of the totals shown by the application.
 
+CO-009 passes only if the application visibly refuses the empty cart (disabled button or an error about the cart). A page that does not appear, a crash or an unrelated error fails the test (`support/checkout-step.ts`).
+
 ### Known defects (kept out of the regression suite)
 
 Confirmed application bugs are listed in `test-data/known-defects.ts`. Their cases are removed from the regression suite (`tests/`) and run in the known-defect suite (`known-defects/`) with **the same assertions**. A red regression run therefore always means a new problem. A guard test fails if the registry names a case that does not exist.
