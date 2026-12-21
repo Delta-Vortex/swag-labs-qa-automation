@@ -26,7 +26,7 @@ How the framework is configured, how to run and extend it, and what QA-005 chang
 | `result-*` | Small JSON result, read by `verify` |
 | `raw-*` | Raw test output, only if the HTML report could not be written |
 
-Known defects are not recorded on video. The trace shows the same run as a film strip, plus DOM snapshots, network, console and the failing assertion. To open one: download the report artifact, unzip it, run `npx playwright show-report <folder>` and open the test's trace.
+Known defects are not recorded on video. The trace shows every step with DOM snapshots, network, console and the failing assertion, and in Chromium and WebKit also as a film strip. To open one: download the report artifact, unzip it, run `npx playwright show-report <folder>` and open the test's trace.
 
 ## Configuration
 
@@ -37,6 +37,7 @@ Known defects are not recorded on video. The trace shows the same run as a film 
 | Retries | 0 | 0 | A flaky test must be visible |
 | Workers in CI | 2 per job | 2 per job | Unchanged |
 | Trace / screenshot | On failure | Always | Evidence for every reproduction |
+| Film strip in the trace | Yes | Chromium and WebKit | Firefox stores the same picture many times, see below |
 | Video | On failure | Off | Already covered by the trace |
 
 | Variable | Purpose |
@@ -88,6 +89,7 @@ Measured with `npm run ci:metrics -- <run id>`, which works for any run of this 
 |---|---|
 | One job ran all three browsers, one after another. Most of the time is spent waiting for assertions that are expected to fail | One job per browser |
 | Every video was stored four times: as a file, inside `trace.zip`, and both again in the HTML report. Traces and screenshots were stored more than once as well | No video for known defects; only the HTML report is uploaded |
+| In Firefox, the film strip in the trace repeats the same picture while a test waits: 281 images, 16 different ones, 98% of the largest trace. Firefox alone took 193.8 MB of the first optimized run (298.9 MB) | No film strip for known defects in Firefox |
 
 On four evidence folders of a local Chromium run (cart, checkout and two inventory cases) this reduces 25.2 MB to 3.5 MB (-86%).
 
@@ -99,6 +101,10 @@ CART-002 for `problem_user` checks several things softly, and each broken check 
 - The classifier reports any case that ran out of time as an unexpected failure, with a unit test for this situation.
 
 BUG-001 itself is not in doubt: the registered assertion failed first in every run.
+
+### Browser installation
+
+In the first optimized run (#17) `regression (webkit)` failed before any test started: a package server that is preconfigured on the GitHub runner answered 403. The other browsers finished, and `verify` failed because the WebKit result was missing, as intended. Because six jobs now install a browser instead of two, the installation is tried up to three times. Tests are still never retried.
 
 ### Costs
 

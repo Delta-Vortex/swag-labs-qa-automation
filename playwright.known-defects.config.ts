@@ -25,6 +25,12 @@ export default defineConfig({
   // shows every step (film strip, DOM snapshots, network, console), and Playwright would store each
   // video in the trace as well.
   use: { ...baseConfig.use, trace: 'on', screenshot: 'on', video: 'off' },
+  // While a test waits for something that never appears, Firefox stores the same picture again and
+  // again (281 images, 16 different ones, in the largest trace). Only the film strip is left out:
+  // DOM snapshots, network, console and the final screenshot stay, as do the Chromium and WebKit strips.
+  projects: baseConfig.projects?.map((project) =>
+    project.name === 'firefox' ? { ...project, use: { ...project.use, trace: { mode: 'on', screenshots: false } } } : project,
+  ),
   reporter: [
     ['list'],
     ['html', { open: 'never', outputFolder: 'playwright-report-known-defects' }],
