@@ -1,9 +1,68 @@
 # Test Execution Results
 
+- [Framework and CI (Run 15 to 17, QA-005)](#framework-and-ci-qa-005)
 - [Inventory assignment (Run 12 and later, QA-004)](#inventory-assignment-qa-004)
 - [Checkout assignment (Run 8 to 11, QA-003)](#checkout-assignment-qa-003)
 - [Shopping cart assignment (Run 3 to 7, including QA-002.1)](#shopping-cart-assignment)
 - [Login assignment (Run 1 and 2)](#login-assignment)
+
+## Framework and CI (QA-005)
+
+Requirements FW-001 to FW-010. No scenario or assertion changed, and no new application defect was found. Settings, causes and measurements: [`FRAMEWORK-AND-CI.md`](FRAMEWORK-AND-CI.md).
+
+### Run 15 - local, Chromium
+
+- **Date:** 2026-12-21
+- **Environment:** Windows 11, Playwright 1.66.1, Chromium, branch `refactor/framework-scalability`
+- **Commands:** `npx playwright test --project=chromium`, `npm run test:known-defects`
+- **Regression:** **128 passed, 0 failed** (45 s): the 126 of run 14 and 2 new unit tests
+- **Known-defect suite:** 65 executed, status *as registered* (29 reproduced, 36 blocked, 0 unexpected). CART-002 for `problem_user` ran to its end for the first time (42 s)
+
+### Run 16 - GitHub Actions, first parallel run
+
+- **Run:** [Playwright Tests #17](https://github.com/Delta-Vortex/swag-labs-qa-automation/actions/runs/50874836913) on PR #5
+- **Result:** failed. **Environment problem**, no test failure: the browser installation in `regression (webkit)` stopped because a package server answered 403, so no regression test ran in WebKit
+- **All other browser jobs** finished and passed, and `verify` failed because of the missing WebKit result. This confirms FW-002 and FW-003 in a real failure
+- **Follow-up:** the installation (not the tests) is tried up to three times, and Firefox evidence was reduced
+
+### Run 17 - GitHub Actions, all browsers
+
+- **Run:** [Playwright Tests #18](https://github.com/Delta-Vortex/swag-labs-qa-automation/actions/runs/50877920231) on PR #5, commit `7bb41f5`
+- **Result:** all 8 jobs passed (5 min 55 s)
+
+| Browser | Regression | Known defects (as registered) | Total |
+|---|---|---|---|
+| Chromium | 128 | 65 | 193 |
+| Firefox | 128 | 65 | 193 |
+| WebKit | 128 | 65 | 193 |
+| **Total** | **384** | **195** | **579** |
+
+The counts follow from the checks: `verify` passes only if every browser reported both suites, every regression test passed, every registered defect behaved as registered, and at least 193 tests ran per browser.
+
+### Correction to earlier runs
+
+In runs 13 and 14 (and earlier known-defect runs since run 3) CART-002 for `problem_user` was counted as a direct reproduction of BUG-001 although it could reach the 30 second test timeout before its last check. This was confirmed in the evidence of a local run on 2026-12-21. BUG-001 is not affected: its registered assertion failed first. Since QA-005 the case has 60 seconds, and a case that runs out of time is reported as an unexpected failure.
+
+### Requirement status (QA-005)
+
+| ID | Status | Evidence |
+|---|---|---|
+| FW-001 parallel browsers | Met | Six browser jobs, runs 16 and 17 |
+| FW-002 one failure does not stop the others | Met | Run 16 |
+| FW-003 missing results fail CI | Met | Run 16, `scripts/verify-ci-results.test.mjs` |
+| FW-004 classification stays accurate | Met, improved | Run 17, new check for unfinished cases |
+| FW-005 less evidence storage | Met | 1004.9 MB to 130.9 MB |
+| FW-006 timeouts not reduced | Met | Assertion timeouts unchanged, known-defect test timeout raised |
+| FW-007 suites run independently | Met | npm scripts per suite |
+| FW-008 coverage intact | Met | 573 existing executions kept, 6 added |
+| FW-009 measured before and after | Met | `npm run ci:metrics`, runs #14 and #18 |
+| FW-010 documented | Met | README, `FRAMEWORK-AND-CI.md` |
+
+### Remaining limitations
+
+- The film strip is missing from known-defect traces in Firefox. DOM snapshots, network, console and the final screenshot are kept.
+- The measurements come from one run each. Times vary with the GitHub runners and the public demo site.
+- Firefox and WebKit are verified in CI only, because Windows Smart App Control blocks them locally.
 
 ## Inventory assignment (QA-004)
 
@@ -85,7 +144,7 @@ After this run the waiting time for the description and price in INV-007 was red
 
 The counts follow from the registry: the known-defects job can only pass when every registered case ran in every browser and ended exactly as registered. BUG-006 to BUG-008 are therefore verified on their registered assertions in all three browsers, and the results per account and requirement below are the same in Chromium, Firefox and WebKit.
 
-**CI capacity:** the known-defects job now uses about 15 of its 20 allowed minutes, and its evidence artifact is about 1 GB. Both should be reduced before the next suite is added, for example by running one job per browser and no longer recording video for known defects.
+**CI capacity (resolved in QA-005):** the known-defects job now uses about 15 of its 20 allowed minutes, and its evidence artifact is about 1 GB. Both should be reduced before the next suite is added, for example by running one job per browser and no longer recording video for known defects.
 
 ### Inventory results by account (per browser, runs 13 and 14)
 
