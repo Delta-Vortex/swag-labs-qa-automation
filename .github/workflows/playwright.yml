@@ -7,11 +7,15 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: read
+  actions: read # the verify job reads job times and artifact sizes
+
 jobs:
-  # Regression suite (tests/). Must be green: a failure here is a NEW problem.
-  regression:
+  # Fast checks that need no browser.
+  checks:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
@@ -19,25 +23,69 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps
       - run: npm run typecheck
-      - run: npm test
+      - run: npm run test:scripts
+
+  # Regression suite (tests/), one job per browser. Must be green: a failure here is a NEW problem.
+  regression:
+    name: regression (${{ matrix.browser }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false # a failure in one browser must not stop the others
+      matrix:
+        browser: [chromium, firefox, webkit] # keep in line with test-data/coverage-baseline.json
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - name: Run regression suite
+        timeout-minutes: 15 # shorter than the job, so evidence is still uploaded after a hang
+        run: npx playwright test --project=${{ matrix.browser }}
+      - name: Collect result for the verify job
+        if: ${{ !cancelled() }}
+        run: mkdir -p ci-results && cp test-results/results.json ci-results/regression-${{ matrix.browser }}.json
       - uses: actions/upload-artifact@v6
         if: ${{ !cancelled() }}
         with:
-          name: playwright-report
-          path: |
-            playwright-report/
-            test-results/
+          name: result-regression-${{ matrix.browser }}
+          path: ci-results/
+          if-no-files-found: error
+          overwrite: true # allows "Re-run failed jobs"
+          retention-days: 14
+      # The HTML report already contains the trace, screenshot and video of every failed test.
+      - uses: actions/upload-artifact@v6
+        if: ${{ !cancelled() }}
+        with:
+          name: report-regression-${{ matrix.browser }}
+          path: playwright-report/
+          overwrite: true
+          retention-days: 14
+      - name: Upload raw evidence if there is no HTML report
+        uses: actions/upload-artifact@v6
+        if: ${{ !cancelled() && hashFiles('playwright-report/index.html') == '' }}
+        with:
+          name: raw-regression-${{ matrix.browser }}
+          path: test-results/
+          overwrite: true
           retention-days: 14
 
-  # Known-defect suite (known-defects/). The expected failures of registered defects do not fail
-  # this job; it fails when anything is NOT as registered: an unexpected failure (e.g. login broken),
-  # an unexpected pass (bug possibly fixed), a missing case, a missing report, or an infrastructure
-  # error. Direct reproductions and blocked scenarios are counted separately in the job summary.
+  # Known-defect suite (known-defects/), one job per browser. The expected failures of registered
+  # defects do not fail the job; it fails when anything is NOT as registered: an unexpected failure
+  # (e.g. login broken), an unexpected pass (bug possibly fixed), a missing case, a missing report, or
+  # an infrastructure error. Direct reproductions and blocked scenarios are counted separately.
   known-defects:
+    name: known-defects (${{ matrix.browser }})
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
@@ -45,17 +93,65 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
       - name: Run known-defect suite
-        run: npx playwright test --config=playwright.known-defects.config.ts
+        timeout-minutes: 15
+        run: npx playwright test --config=playwright.known-defects.config.ts --project=${{ matrix.browser }}
       - name: Verify and summarise known defects
         if: ${{ !cancelled() }}
         run: node scripts/known-defects-summary.mjs test-results-known-defects >> "$GITHUB_STEP_SUMMARY"
+      - name: Collect result for the verify job
+        if: ${{ !cancelled() }}
+        run: mkdir -p ci-results && cp test-results-known-defects/known-defects-summary.json ci-results/known-defects-${{ matrix.browser }}.json
       - uses: actions/upload-artifact@v6
         if: ${{ !cancelled() }}
         with:
-          name: playwright-report-known-defects
-          path: |
-            playwright-report-known-defects/
-            test-results-known-defects/
+          name: result-known-defects-${{ matrix.browser }}
+          path: ci-results/
+          if-no-files-found: error
+          overwrite: true
           retention-days: 14
+      - uses: actions/upload-artifact@v6
+        if: ${{ !cancelled() }}
+        with:
+          name: report-known-defects-${{ matrix.browser }}
+          path: playwright-report-known-defects/
+          overwrite: true
+          retention-days: 14
+      - name: Upload raw evidence if there is no HTML report
+        uses: actions/upload-artifact@v6
+        if: ${{ !cancelled() && hashFiles('playwright-report-known-defects/index.html') == '' }}
+        with:
+          name: raw-known-defects-${{ matrix.browser }}
+          path: test-results-known-defects/
+          overwrite: true
+          retention-days: 14
+
+  # Final decision over all browsers: fails if a browser's result is missing, incomplete or not as
+  # expected. This is the check to require before merging.
+  verify:
+    needs: [checks, regression, known-defects]
+    if: ${{ always() }} # also when a job above failed; a skipped check would count as passed
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v7
+        continue-on-error: true # missing results are reported by the next step
+        with:
+          pattern: result-*
+          path: ci-results
+          merge-multiple: true
+      - name: Verify that every browser reported the expected results
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: node scripts/verify-ci-results.mjs ci-results "$NEEDS"
+      - name: Measure job times and artifact sizes
+        if: ${{ always() }}
+        continue-on-error: true # information only
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: npm run ci:metrics

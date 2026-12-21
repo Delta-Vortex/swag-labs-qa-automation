@@ -6,3 +6,4 @@ playwright/.cache/
 .env
 test-results-known-defects/
 playwright-report-known-defects/
+ci-results/

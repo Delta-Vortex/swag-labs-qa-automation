@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { classify, headline } from '../support/known-defect-classifier';
-import { knownDefects } from '../test-data/known-defects';
+import { knownDefects, knownDefectScope, knownDefectSuites } from '../test-data/known-defects';
 
 /**
  * Unit tests for the known-defect classifier (no browser needed). They pin down that only the
@@ -57,6 +57,13 @@ test.describe('Known-defect classifier', () => {
     expect(v.classification).toBe('unexpected-failure');
   });
 
+  test('a timeout after the registered soft failure is unexpected, although Playwright reports "failed"', () => {
+    const errors = [err(repro.failsWith), '\u001b[31mTest timeout of 30000ms exceeded.\u001b[39m'];
+    const v = classify(repro, { status: 'failed', errors, preconditionFailed: false });
+    expect(v).toMatchObject({ classification: 'unexpected-failure', expected: false });
+    expect(v.reason).toContain('did not finish');
+  });
+
   test('a pass is flagged as unexpected (bug possibly fixed)', () => {
     const v = classify(repro, { status: 'passed', errors: [], preconditionFailed: false });
     expect(v).toMatchObject({ classification: 'unexpected-pass', expected: false });
@@ -70,6 +77,13 @@ test.describe('Known-defect classifier', () => {
 
   test('headline strips colour codes and the "Error:" prefix', () => {
     expect(headline('\u001b[31mError: \u001b[39mbutton should change to Remove\n\ndetails')).toBe('button should change to Remove');
+  });
+
+  test('registry: every case belongs to exactly one suite, and an unknown suite is rejected', () => {
+    const perSuite = Object.keys(knownDefectSuites).map((suite) => Object.keys(knownDefectScope(suite).cases).length);
+    expect(perSuite.reduce((sum, n) => sum + n, 0)).toBe(Object.keys(knownDefects).length);
+    expect(knownDefectScope().cases).toBe(knownDefects);
+    for (const name of ['crat', '', 'toString']) expect(() => knownDefectScope(name), name).toThrow('Unknown known-defect suite');
   });
 
   test('registry: blocked cases point at a precondition message, reproductions do not', () => {
