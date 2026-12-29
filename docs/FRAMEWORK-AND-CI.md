@@ -75,7 +75,7 @@ If a known-defect job approaches 8 minutes again, split it with Playwright's `--
 
 `npm run ci:metrics -- <run id>` measures any run of this workflow. The current run is measured in the summary of its `verify` job.
 
-| Metric | Before (run #14) | Target | After (run #18) |
+| Metric | Before ([run 14](TEST-RESULTS.md)) | Target | After ([run 17](TEST-RESULTS.md)) |
 |---|---|---|---|
 | Known-defect CI duration (slowest browser) | 14 min 54 s | under 8 min | **5 min 31 s** (-63%) |
 | Known-defect artifacts | 1004.9 MB | under 300 MB | **130.9 MB** (-87%) |
@@ -84,7 +84,7 @@ If a known-defect job approaches 8 minutes again, split it with Playwright's `--
 | Test executions | 573 | no reduction | 579 (573 + 2 new unit tests in 3 browsers) |
 | Unexpected failures | 0 | 0 | 0 |
 
-| Run #18 | Chromium | Firefox | WebKit |
+| Run 17 | Chromium | Firefox | WebKit |
 |---|---|---|---|
 | Known-defect job | 4 min 07 s | 5 min 31 s | 4 min 54 s |
 | Known-defect report | 40.1 MB | 27.3 MB | 63.5 MB |
@@ -111,9 +111,9 @@ BUG-001 itself is not in doubt: the registered assertion failed first in every r
 
 ### Browser installation
 
-In the first optimized run (#17) `regression (webkit)` failed before any test started: a package server that is preconfigured on the GitHub runner answered 403. The other browsers finished, and `verify` failed because the WebKit result was missing, as intended. Because six jobs now install a browser instead of two, the installation is tried up to three times. Tests are still never retried.
+In the first optimized run ([run 16](TEST-RESULTS.md)) `regression (webkit)` failed before any test started: a package server that is preconfigured on the GitHub runner answered 403. The other browsers finished, and `verify` failed because the WebKit result was missing, as intended. Because six jobs now install a browser instead of two, the installation is tried up to three times. Tests are still never retried.
 
 ### Costs
 
-- The work is spread out, not reduced: all jobs together used 20 min 25 s of runner time (run #18) instead of 19 min 33 s (run #14), because every browser job repeats the setup.
+- The work is spread out, not reduced: all jobs together used 20 min 25 s of runner time (run 17) instead of 19 min 33 s (run 14), because every browser job repeats the setup.
 - With `BASE_URL` at its default, up to six jobs with two workers each use the public demo site at the same time, instead of two jobs.

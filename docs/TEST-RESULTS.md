@@ -20,14 +20,14 @@ Requirements FW-001 to FW-010. No scenario or assertion changed, and no new appl
 
 ### Run 16 - GitHub Actions, first parallel run
 
-- **Run:** Playwright Tests #17 on PR #5
+- **Branch:** `refactor/framework-scalability`
 - **Result:** failed. **Environment problem**, no test failure: the browser installation in `regression (webkit)` stopped because a package server answered 403, so no regression test ran in WebKit
 - **All other browser jobs** finished and passed, and `verify` failed because of the missing WebKit result. This confirms FW-002 and FW-003 in a real failure
 - **Follow-up:** the installation (not the tests) is tried up to three times, and Firefox evidence was reduced
 
 ### Run 17 - GitHub Actions, all browsers
 
-- **Run:** Playwright Tests #18 on PR #5, commit `93e1a99`
+- **Branch:** `refactor/framework-scalability`, commit `93e1a99`
 - **Result:** all 8 jobs passed (5 min 55 s)
 
 | Browser | Regression | Known defects (as registered) | Total |
@@ -131,7 +131,7 @@ After this run the waiting time for the description and price in INV-007 was red
 ### Run 14 - GitHub Actions, all browsers
 
 - **Date:** 2026-12-21
-- **Run:** Playwright Tests #14 on PR #4 (`test/inventory-automation`), commit `93732e8`
+- **Branch:** `test/inventory-automation`, commit `93732e8`
 - **regression job:** passed (4 min 39 s); 378 tests = 126 per browser
 - **known-defects job:** passed (14 min 54 s), status *as registered*
 
@@ -246,7 +246,7 @@ BUG-005 also reproduces with key-by-key typing.
 ### Run 10 - GitHub Actions, all browsers
 
 - **Date:** 2026-12-21
-- **Run:** Playwright Tests #9 on PR #3 (`test/checkout-automation`), commit `6014838`
+- **Branch:** `test/checkout-automation`, commit `6014838`
 - **regression job:** passed (2 min 45 s); 243 tests = 81 per browser
 - **known-defects job:** passed (8 min 56 s), status *as registered*
 
@@ -268,7 +268,7 @@ All five defects, including BUG-003 to BUG-005, are verified on their registered
 - **Commands:** `npx playwright test --project=chromium`, `npm run test:known-defects`
 - **Regression:** **89 passed, 0 failed** (81 + 8 new)
 - **Known-defect suite:** 40 executed, status *as registered* (12 reproduced, 28 blocked, 0 unexpected). BUG-004 still reproduces with the stricter test
-- **CI:** all three browsers run on PR #3; see the checks on the pull request
+- **CI:** all three browsers run on every push to `main`, see the [workflow runs](https://github.com/Delta-Vortex/swag-labs-qa-automation/actions/workflows/playwright.yml)
 
 ### Checkout results by account (per browser, runs 9 to 11)
 
@@ -341,7 +341,7 @@ The 15 cases were then registered in `test-data/known-defects.ts`. A regression 
 ### Run 4 - GitHub Actions, regression suite, all browsers
 
 - **Date:** 2026-12-20
-- **Trigger:** pull request #1 (`test/cart-known-defects` -> `main`)
+- **Branch:** `test/cart-known-defects`
 - **Scope:** regression suite only (`tests/`). Known defects are excluded by design
 - **Expected size:** 117 tests (39 per browser: 9 login, 29 cart, 1 registry guard)
 - **Result:** checks green (passed) in Chromium, Firefox and WebKit. Exact counts: see the run's HTML report artifact
@@ -349,7 +349,7 @@ The 15 cases were then registered in `test-data/known-defects.ts`. A regression 
 ### Run 5 - GitHub Actions, regression + known defects, all browsers
 
 - **Date:** 2026-12-20
-- **Run:** Playwright Tests on PR #1, commit `292c41b`
+- **Branch:** `test/cart-known-defects`, commit `292c41b`
 - **regression job:** passed (2 min 32 s)
 - **known-defects job:** 45 known-defect test executions (15 per browser), all failed, none passed.
 - **Correction (QA-002.1):** the job summary of this run counted all 45 failures as "still reproducing". That was misleading: by case, they are **21 direct reproductions** (7 per browser) and **24 blocked scenarios** (8 per browser). That version of the summary also did not check *why* a test failed, so this run alone does not prove each failure was the registered defect. The reporter introduced in QA-002.1 verifies this; see below
@@ -376,7 +376,7 @@ Each of the 15 results failed on exactly the assertion registered for it (in the
 ### Run 7 - GitHub Actions, QA-002.1, all browsers
 
 - **Date:** 2026-12-21
-- **Run:** Playwright Tests on PR #2 (`fix/known-defect-reporting`), commit `10cd7c8`
+- **Branch:** `fix/known-defect-reporting`, commit `10cd7c8`
 - **regression job:** passed (2 min 19 s); 153 tests = 39 browser tests + 12 classifier unit tests, per browser
 - **known-defects job:** passed (6 min 4 s), status *as registered*; this job can only pass when every case ended exactly as registered
 
@@ -389,7 +389,7 @@ Each of the 15 results failed on exactly the assertion registered for it (in the
 
 Both defects are therefore verified as direct reproductions, on their registered assertions, in all three browsers.
 
-### Overall execution totals (PR #1, all three browsers)
+### Overall execution totals (runs 4 and 5, all three browsers)
 
 | Result | Count |
 |---|---|
@@ -470,7 +470,7 @@ Cross-browser coverage is provided by the GitHub Actions workflow, which runs al
 
 - **Date:** 2026-12-20
 - **Environment:** GitHub Actions, `ubuntu-latest`, Node.js 22, Playwright 1.66.1, 2 workers
-- **Run:** Playwright Tests #1 (commit `ffc7d61`)
+- **Commit:** `ffc7d61`
 - **Result:** **27 passed, 0 failed** (18.0 s)
 
 | ID | Scenario | Chromium | Firefox | WebKit |
