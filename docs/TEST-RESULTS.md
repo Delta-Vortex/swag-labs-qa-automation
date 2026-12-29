@@ -27,7 +27,7 @@ Requirements FW-001 to FW-010. No scenario or assertion changed, and no new appl
 
 ### Run 17 - GitHub Actions, all browsers
 
-- **Branch:** `refactor/framework-scalability`, commit `93e1a99`
+- **Branch:** `refactor/framework-scalability`, commit `cf96255`
 - **Result:** all 8 jobs passed (5 min 55 s)
 
 | Browser | Regression | Known defects (as registered) | Total |
@@ -131,7 +131,7 @@ After this run the waiting time for the description and price in INV-007 was red
 ### Run 14 - GitHub Actions, all browsers
 
 - **Date:** 2026-12-21
-- **Branch:** `test/inventory-automation`, commit `93732e8`
+- **Branch:** `test/inventory-automation`, commit `061a493`
 - **regression job:** passed (4 min 39 s); 378 tests = 126 per browser
 - **known-defects job:** passed (14 min 54 s), status *as registered*
 
@@ -246,7 +246,7 @@ BUG-005 also reproduces with key-by-key typing.
 ### Run 10 - GitHub Actions, all browsers
 
 - **Date:** 2026-12-21
-- **Branch:** `test/checkout-automation`, commit `6014838`
+- **Branch:** `test/checkout-automation`, commit `5950ca8`
 - **regression job:** passed (2 min 45 s); 243 tests = 81 per browser
 - **known-defects job:** passed (8 min 56 s), status *as registered*
 
@@ -376,7 +376,7 @@ Each of the 15 results failed on exactly the assertion registered for it (in the
 ### Run 7 - GitHub Actions, QA-002.1, all browsers
 
 - **Date:** 2026-12-21
-- **Branch:** `fix/known-defect-reporting`, commit `10cd7c8`
+- **Branch:** `fix/known-defect-reporting`, commit `fab19fe`
 - **regression job:** passed (2 min 19 s); 153 tests = 39 browser tests + 12 classifier unit tests, per browser
 - **known-defects job:** passed (6 min 4 s), status *as registered*; this job can only pass when every case ended exactly as registered
 
