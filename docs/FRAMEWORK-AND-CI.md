@@ -75,7 +75,7 @@ If a known-defect job approaches 8 minutes again, split it with Playwright's `--
 
 `npm run ci:metrics -- <run id>` measures any run of this workflow. The current run is measured in the summary of its `verify` job.
 
-| Metric | Before ([run #14](https://github.com/Delta-Vortex/swag-labs-qa-automation/actions/runs/50858256735)) | Target | After ([run #18](https://github.com/Delta-Vortex/swag-labs-qa-automation/actions/runs/50877920231)) |
+| Metric | Before (run #14) | Target | After (run #18) |
 |---|---|---|---|
 | Known-defect CI duration (slowest browser) | 14 min 54 s | under 8 min | **5 min 31 s** (-63%) |
 | Known-defect artifacts | 1004.9 MB | under 300 MB | **130.9 MB** (-87%) |

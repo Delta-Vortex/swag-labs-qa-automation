@@ -27,7 +27,7 @@ The known-defect reporter only counts a test as reproducing a bug when it fails 
 | Affected account | `problem_user` (not reproduced with `standard_user`) |
 | Environment | https://www.saucedemo.com/ - Chromium (Playwright 1.66.1, Windows 11); Chromium, Firefox, WebKit (GitHub Actions, ubuntu-latest) - 2026-12-20 |
 | Requirements violated | REQ-001 (users must be able to add any available product). The cart badge and cart contents stay consistent with each other (nothing was added), so REQ-003/REQ-004 are not violated. REQ-002 is met for the addable products; adding all six fails only because of this defect. Blocks verification of REQ-005 for these products and of REQ-007 |
-| Reproducibility | Always: every automated run so far (local Chromium 2026-12-20 and 2026-12-21; CI in Chromium, Firefox and WebKit). Verified per test, on the registered assertion, in [CI run 50693791113](https://github.com/Delta-Vortex/swag-labs-qa-automation/actions/runs/50693791113) (2026-12-21) |
+| Reproducibility | Always: every automated run so far (local Chromium 2026-12-20 and 2026-12-21; CI in Chromium, Firefox and WebKit). Verified per test, on the registered assertion, in CI run 50693791113 (2026-12-21) |
 | Status | Open |
 
 **Preconditions**
@@ -54,7 +54,7 @@ The same happens for *Sauce Labs Fleece Jacket* and *Test.allTheThings() T-Shirt
 **Supporting evidence**
 - Screenshot: [`docs/evidence/BUG-001-bolt-tshirt-not-added.png`](evidence/BUG-001-bolt-tshirt-not-added.png) (cart after the click: empty, no badge).
 - Failure message: `button should change to Remove - expect(locator).toBeVisible() failed ... element(s) not found`; page snapshot shows the cart button as `Cart, empty`.
-- Trace and video: run `npm run test:known-defects`, then `npx playwright show-trace test-results-known-defects/<test folder>/trace.zip`. In CI they are in the `playwright-report-known-defects` artifact of [the CI run](https://github.com/Delta-Vortex/swag-labs-qa-automation/actions/runs/50693791113).
+- Trace and video: run `npm run test:known-defects`, then `npx playwright show-trace test-results-known-defects/<test folder>/trace.zip`. In CI they are in the `playwright-report-known-defects` artifact of the [workflow runs](https://github.com/Delta-Vortex/swag-labs-qa-automation/actions/workflows/playwright.yml).
 - Reproducing test: `BUG-001 CART-001 [problem_user] add "Sauce Labs Bolt T-Shirt" to the cart`.
 
 **Affected test cases (problem_user)**
@@ -72,7 +72,7 @@ The same happens for *Sauce Labs Fleece Jacket* and *Test.allTheThings() T-Shirt
 | Affected account | `problem_user` (not reproduced with `standard_user`) |
 | Environment | https://www.saucedemo.com/ - Chromium (Playwright 1.66.1, Windows 11); Chromium, Firefox, WebKit (GitHub Actions, ubuntu-latest) - 2026-12-20 |
 | Requirements violated | REQ-005 (remove from the product listing). The badge keeps showing 1, but the product really is still in the cart, so the counter correctly reflects the cart contents: REQ-003 is not violated |
-| Reproducibility | Always: every automated run so far (local Chromium 2026-12-20 and 2026-12-21; CI in Chromium, Firefox and WebKit). Verified per test, on the registered assertion, in [CI run 50693791113](https://github.com/Delta-Vortex/swag-labs-qa-automation/actions/runs/50693791113) (2026-12-21) |
+| Reproducibility | Always: every automated run so far (local Chromium 2026-12-20 and 2026-12-21; CI in Chromium, Firefox and WebKit). Verified per test, on the registered assertion, in CI run 50693791113 (2026-12-21) |
 | Status | Open |
 
 **Preconditions**
@@ -116,7 +116,7 @@ The same happens for *Sauce Labs Bike Light* and *Sauce Labs Onesie*. Removing t
 | Affected account | `standard_user`. Not verifiable for `problem_user` (blocked by BUG-005) |
 | Environment | https://www.saucedemo.com/ - Chromium (Playwright 1.66.1, Windows 11); Chromium, Firefox, WebKit (GitHub Actions, ubuntu-latest) - 2026-12-21 |
 | Requirement violated | CHK-002 (whitespace-only values are invalid) |
-| Reproducibility | Always: 2 of 2 local runs, for each of the three fields; also in Chromium, Firefox and WebKit in [CI run 50788338356](https://github.com/Delta-Vortex/swag-labs-qa-automation/actions/runs/50788338356) |
+| Reproducibility | Always: 2 of 2 local runs, for each of the three fields; also in Chromium, Firefox and WebKit in CI run 50788338356 |
 | Status | Open |
 
 **Preconditions**
@@ -152,7 +152,7 @@ The same happens with three spaces in **Last Name** or **Zip/Postal Code**. Comp
 | Affected account | `standard_user`. Not verifiable for `problem_user` (blocked by BUG-005) |
 | Environment | https://www.saucedemo.com/ - Chromium (Playwright 1.66.1, Windows 11); Chromium, Firefox, WebKit (GitHub Actions, ubuntu-latest) - 2026-12-21 |
 | Requirement violated | CHK-010 |
-| Reproducibility | Always: 2 of 2 local runs; also in Chromium, Firefox and WebKit in [CI run 50788338356](https://github.com/Delta-Vortex/swag-labs-qa-automation/actions/runs/50788338356) |
+| Reproducibility | Always: 2 of 2 local runs; also in Chromium, Firefox and WebKit in CI run 50788338356 |
 | Status | Open |
 
 **Preconditions**
@@ -187,7 +187,7 @@ The same happens with three spaces in **Last Name** or **Zip/Postal Code**. Comp
 | Affected account | `problem_user` (not reproduced with `standard_user`) |
 | Environment | https://www.saucedemo.com/ - Chromium (Playwright 1.66.1, Windows 11); Chromium, Firefox, WebKit (GitHub Actions, ubuntu-latest) - 2026-12-21 |
 | Requirement violated | CHK-003. Blocks verification of CHK-004 to CHK-007, CHK-009 and CHK-010, and parts of CHK-002 and CHK-008 |
-| Reproducibility | Always: 2 of 2 local runs, with the value set at once (run 8) and typed key by key (run 9); also in Chromium, Firefox and WebKit in [CI run 50788338356](https://github.com/Delta-Vortex/swag-labs-qa-automation/actions/runs/50788338356) |
+| Reproducibility | Always: 2 of 2 local runs, with the value set at once (run 8) and typed key by key (run 9); also in Chromium, Firefox and WebKit in CI run 50788338356 |
 | Status | Open |
 
 **Preconditions**
@@ -228,7 +228,7 @@ The same happens with three spaces in **Last Name** or **Zip/Postal Code**. Comp
 | Affected account | `problem_user` (not reproduced with `standard_user`) |
 | Environment | https://www.saucedemo.com/ - Chromium (Playwright 1.66.1, Windows 11); Chromium, Firefox, WebKit (GitHub Actions, ubuntu-latest) - 2026-12-21 |
 | Requirements violated | INV-003, INV-004, INV-005, INV-010. Blocks verification of INV-002, INV-006, INV-009 and one INV-007 case |
-| Reproducibility | Always: 2 of 2 local runs (runs 12 and 13) and in Chromium, Firefox and WebKit in [CI run 50858256735](https://github.com/Delta-Vortex/swag-labs-qa-automation/actions/runs/50858256735), for all three options that differ from the initial order |
+| Reproducibility | Always: 2 of 2 local runs (runs 12 and 13) and in Chromium, Firefox and WebKit in CI run 50858256735, for all three options that differ from the initial order |
 | Status | Open |
 
 **Preconditions**
@@ -268,7 +268,7 @@ The same happens with three spaces in **Last Name** or **Zip/Postal Code**. Comp
 | Affected account | `problem_user` (not reproduced with `standard_user`) |
 | Environment | https://www.saucedemo.com/ - Chromium (Playwright 1.66.1, Windows 11); Chromium, Firefox, WebKit (GitHub Actions, ubuntu-latest) - 2026-12-21 |
 | Requirement violated | INV-007 |
-| Reproducibility | Always: 2 of 2 local runs (runs 12 and 13) and in Chromium, Firefox and WebKit in [CI run 50858256735](https://github.com/Delta-Vortex/swag-labs-qa-automation/actions/runs/50858256735), for all six products, through both the name and the image |
+| Reproducibility | Always: 2 of 2 local runs (runs 12 and 13) and in Chromium, Firefox and WebKit in CI run 50858256735, for all six products, through both the name and the image |
 | Status | Open |
 
 **Preconditions**
@@ -310,7 +310,7 @@ The same happens with three spaces in **Last Name** or **Zip/Postal Code**. Comp
 | Affected account | `problem_user` (not reproduced with `standard_user`) |
 | Environment | https://www.saucedemo.com/ - Chromium (Playwright 1.66.1, Windows 11); Chromium, Firefox, WebKit (GitHub Actions, ubuntu-latest) - 2026-12-21 |
 | Requirement violated | None of INV-001 to INV-010 mentions images. Reported because it matches the customer complaint about inconsistent product information. To be confirmed by the product owner |
-| Reproducibility | Always: 2 of 2 local runs (runs 12 and 13) and in Chromium, Firefox and WebKit in [CI run 50858256735](https://github.com/Delta-Vortex/swag-labs-qa-automation/actions/runs/50858256735) |
+| Reproducibility | Always: 2 of 2 local runs (runs 12 and 13) and in Chromium, Firefox and WebKit in CI run 50858256735 |
 | Status | Open |
 
 **Preconditions**
