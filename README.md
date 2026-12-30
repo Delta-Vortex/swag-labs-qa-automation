@@ -71,7 +71,7 @@ Every scenario runs for both `standard_user` and `problem_user` (28 cases per ac
 
 ### Known defects (kept out of the regression suite)
 
-Confirmed application bugs are listed in `test-data/known-defects.ts`. Their cases are removed from the regression suite (`tests/`) and run in the known-defect suite (`known-defects/`) with **the same assertions**. A red regression run therefore always means a new problem. A guard test fails if the registry names a case that does not exist.
+Confirmed application bugs are listed in `test-data/known-defects.ts`. Their cases are removed from the regression suite (`tests/`) and run in the known-defect suite (`known-defects/`) with **the same assertions**. A red regression run is therefore unexpected and always needs investigation: it can be a new application defect, a test defect or an environment problem. A guard test fails if the registry names a case that does not exist.
 
 Each registry entry states how its case must fail:
 

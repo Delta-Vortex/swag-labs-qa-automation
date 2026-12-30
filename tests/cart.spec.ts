@@ -6,7 +6,7 @@ import { knownCartDefects } from '../test-data/known-defects';
 /**
  * Shopping cart regression suite (REQ-001 to REQ-007), run for every account in cartUsers.
  * Cases with a confirmed defect in test-data/known-defects.ts run in known-defects/ instead,
- * so a red run here always means a NEW problem. Every test gets a fresh browser context,
+ * so a red run here is unexpected and needs investigation. Every test gets a fresh browser context,
  * so the cart always starts empty and no test depends on another.
  */
 for (const account of cartUsers) {
