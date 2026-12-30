@@ -2,8 +2,6 @@
 
 Automated regression tests for the login, inventory, shopping cart and checkout functionality of [Swag Labs](https://www.saucedemo.com/), built with [Playwright](https://playwright.dev/) and TypeScript.
 
-This repository is intended to grow with future assignments for the same application.
-
 ## Coverage
 
 | ID | Scenario | Expected behaviour | Test |
